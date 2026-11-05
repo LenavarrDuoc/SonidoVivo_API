@@ -16,6 +16,7 @@ public class EstiloMusicalRestController {
 
     private final EstiloMusicalService estiloMusicalService;
 
+    //Este endpoint debe ser consumido por el ForntEnd al cargar la lista de estilos musicales en "Formulario de Registro".
     @GetMapping
     public ResponseEntity<List<EstiloMusical>> listarTodos() {
         return ResponseEntity.ok(estiloMusicalService.obtenerTodos());

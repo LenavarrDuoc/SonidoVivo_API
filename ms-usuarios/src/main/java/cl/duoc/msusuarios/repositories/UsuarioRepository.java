@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     Optional<Usuario> findByRun(String run);
     Optional<Usuario> findByCorreo(String correo);
+    // Agrega esta firma en tu interfaz repositorio
+    boolean existsByCorreo(String correo);
 }
