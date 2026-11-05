@@ -1,5 +1,5 @@
 -- 1. VENTAS
-CREATE TABLE VENTAS (
+CREATE TABLE VENTA (
                         id_venta            INT AUTO_INCREMENT PRIMARY KEY,
                         codigo_seguimiento  VARCHAR(20) NOT NULL UNIQUE,
                         id_usuario          INT NOT NULL,
@@ -31,8 +31,8 @@ CREATE TABLE VENTA_DETALLE (
                                cantidad            INT NOT NULL,
                                subtotal_linea      INT NOT NULL,
 
-                               CONSTRAINT fk_detalles_ventas
-                                   FOREIGN KEY (id_venta) REFERENCES VENTAS(id_venta)
+                               CONSTRAINT fk_detalle_venta
+                                   FOREIGN KEY (id_venta) REFERENCES VENTA(id_venta)
                                        ON DELETE CASCADE,
 
                                CONSTRAINT chk_cantidad_detalle

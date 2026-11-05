@@ -1,11 +1,11 @@
 -- 1. CATEGORIAS PRODUCTOS
-CREATE TABLE CATEGORIAS_PRODUCTOS (
+CREATE TABLE CATEGORIA_PRODUCTO (
                                       id_categoria_prod        INT AUTO_INCREMENT PRIMARY KEY,
                                       nombre_categoria_prod    VARCHAR(50)  NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
 -- 2. PRODUCTOS
-CREATE TABLE PRODUCTOS (
+CREATE TABLE PRODUCTO (
                            id_producto         INT AUTO_INCREMENT PRIMARY KEY,
                            nombre              VARCHAR(100) NOT NULL,
                            descripcion         TEXT         NULL,
