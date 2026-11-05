@@ -16,6 +16,7 @@ public class RolRestController {
 
     private final RolService rolService;
 
+    //Este endpoint debe ser consumido por el ForntEnd al cargar la lista de roles de usuario en "Pantalla Administrador".
     @GetMapping
     public ResponseEntity<List<Rol>> listarTodos() {
         return ResponseEntity.ok(rolService.obtenerTodos());

@@ -16,6 +16,7 @@ public class CategoriaInstrumentoRestController {
 
     private final CategoriaInstrumentoService categoriaInstrumentoService;
 
+    //Este endpoint debe ser consumido por el ForntEnd al cargar la lista de categorías de instrumentos en "Formulario de Registro".
     @GetMapping
     public ResponseEntity<List<CategoriaInstrumento>> listarTodos() {
         return ResponseEntity.ok(categoriaInstrumentoService.obtenerTodos());
