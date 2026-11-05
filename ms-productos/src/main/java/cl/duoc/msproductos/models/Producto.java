@@ -31,8 +31,8 @@ public class Producto {
     @Column(name = "stock", nullable = false)
     private Integer stock;
 
-    @Column(name = "imagen_url", length = 255, nullable = false)
-    private String imagenUrl;
+    @Column(name = "imagen_uri", length = 255, nullable = false)
+    private String imagenUri;
 
     @Column(name = "activo", nullable = false)
     private Boolean activo;

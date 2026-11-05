@@ -11,7 +11,7 @@ CREATE TABLE PRODUCTO (
                            descripcion         TEXT         NULL,
                            precio              INT          NOT NULL,
                            stock               INT          NOT NULL  DEFAULT 0,
-                           imagen_url          VARCHAR(255) NOT NULL,
+                           imagen_uri          VARCHAR(255) NOT NULL,
                            id_categoria_prod   INT          NOT NULL,
                            activo              TINYINT(1)   NOT NULL  DEFAULT 1,
                            fecha_creacion      DATETIME     NOT NULL  DEFAULT CURRENT_TIMESTAMP,
