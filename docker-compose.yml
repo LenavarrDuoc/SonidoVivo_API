@@ -3,10 +3,12 @@ services:
     image: mysql:8.0
     container_name: sonidovivo-mysql
     restart: always
+    command: --lower_case_table_names=1 # <--- para compatibilidad lower upper case en declaración de nombres de tablas.
     environment:
+      MYSQL_DATABASE: db_usuarios
       MYSQL_ROOT_PASSWORD: Admin123!
     ports:
-      - "3306:3306"
+      - "3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./docker-init:/docker-entrypoint-initdb.d
@@ -19,7 +21,7 @@ services:
       PMA_HOST: mysql
       PMA_PORT: 3306
     ports:
-      - "8085:80"
+      - "80"
     depends_on:
       - mysql
 

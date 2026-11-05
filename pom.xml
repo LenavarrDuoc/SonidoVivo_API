@@ -49,6 +49,7 @@
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
+            <version>26.7.0</version>
             <scope>runtime</scope>
         </dependency>
 
@@ -80,6 +81,22 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-mysql</artifactId>
         </dependency>
+        <!--La siguiente dependencia permite que corra automáticamente docker-compose.yml al dar RUN,
+        detecta qué puertos de servicios dockerizados se asignaron,
+        y automáticamente configura la conexión de la API a la base de datos en base a estos puertos.
+        Requiere que el archivo properties de la API ya no contenga la configuración de conexión a la BD.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jdbc</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
