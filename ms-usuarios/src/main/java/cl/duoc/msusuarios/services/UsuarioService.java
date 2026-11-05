@@ -4,12 +4,14 @@ import cl.duoc.msusuarios.models.Usuario;
 import cl.duoc.msusuarios.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
@@ -22,10 +24,12 @@ public class UsuarioService {
         return usuarioRepository.findById(id);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Usuario guardar(Usuario usuario) {
         return usuarioRepository.save(usuario);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Optional<Usuario> actualizar(Integer id, Usuario usuarioDetalles) {
         return usuarioRepository.findById(id).map(u -> {
             u.setRun(usuarioDetalles.getRun());
@@ -45,6 +49,7 @@ public class UsuarioService {
         });
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public boolean eliminar(Integer id) {
         if (usuarioRepository.existsById(id)) {
             usuarioRepository.deleteById(id);

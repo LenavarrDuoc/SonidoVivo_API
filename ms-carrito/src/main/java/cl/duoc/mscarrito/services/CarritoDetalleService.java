@@ -4,12 +4,14 @@ import cl.duoc.mscarrito.models.CarritoDetalle;
 import cl.duoc.mscarrito.repositories.CarritoDetalleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CarritoDetalleService {
 
     private final CarritoDetalleRepository carritoDetalleRepository;
@@ -26,10 +28,12 @@ public class CarritoDetalleService {
         return carritoDetalleRepository.findById(id);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public CarritoDetalle guardar(CarritoDetalle detalle) {
         return carritoDetalleRepository.save(detalle);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Optional<CarritoDetalle> actualizar(Integer id, CarritoDetalle detalleActualizado) {
         return carritoDetalleRepository.findById(id).map(d -> {
             d.setCantidad(detalleActualizado.getCantidad());
@@ -39,6 +43,7 @@ public class CarritoDetalleService {
         });
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public boolean eliminar(Integer id) {
         if (carritoDetalleRepository.existsById(id)) {
             carritoDetalleRepository.deleteById(id);

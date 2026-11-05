@@ -4,12 +4,14 @@ import cl.duoc.msusuarios.models.Rol;
 import cl.duoc.msusuarios.repositories.RolRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class RolService {
 
     private final RolRepository rolRepository;
@@ -22,10 +24,12 @@ public class RolService {
         return rolRepository.findById(id);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Rol guardar(Rol rol) {
         return rolRepository.save(rol);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Optional<Rol> actualizar(Integer id, Rol rolDetalles) {
         return rolRepository.findById(id).map(rolExistente -> {
             rolExistente.setNombreRol(rolDetalles.getNombreRol());
@@ -33,6 +37,7 @@ public class RolService {
         });
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public boolean eliminar(Integer id) {
         if (rolRepository.existsById(id)) {
             rolRepository.deleteById(id);

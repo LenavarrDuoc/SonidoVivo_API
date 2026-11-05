@@ -4,12 +4,14 @@ import cl.duoc.msventas.models.Venta;
 import cl.duoc.msventas.repositories.VentaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class VentaService {
 
     private final VentaRepository ventaRepository;
@@ -30,10 +32,12 @@ public class VentaService {
         return ventaRepository.findByIdUsuario(idUsuario);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Venta guardar(Venta venta) {
         return ventaRepository.save(venta);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Optional<Venta> actualizar(Integer id, Venta ventaDetalles) {
         return ventaRepository.findById(id).map(v -> {
             v.setCodigoSeguimiento(ventaDetalles.getCodigoSeguimiento());
@@ -46,6 +50,7 @@ public class VentaService {
         });
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public boolean eliminar(Integer id) {
         if (ventaRepository.existsById(id)) {
             ventaRepository.deleteById(id);
