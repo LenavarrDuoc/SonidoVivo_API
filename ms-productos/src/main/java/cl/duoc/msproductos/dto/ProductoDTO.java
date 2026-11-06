@@ -22,7 +22,7 @@ public class ProductoDTO {
             description = "Identificador único del producto",
             example = "1"
     )
-    private Long id;
+    private Integer id;
 
     @Schema(
             description = "Nombre del producto",
@@ -31,7 +31,7 @@ public class ProductoDTO {
     private String nombre;
 
     @Schema(
-            description = "",
+            description = "Descripción detallada del producto",
             example = "Guitarra eléctrica de diseño clásico, ideal para rock, blues y pop. Destaca por su versatilidad y por ofrecer una excelente opción para músicos que buscan comenzar o mejorar su experiencia con guitarra eléctrica."
     )
     private String descripcion;
@@ -51,15 +51,15 @@ public class ProductoDTO {
 
     @Schema(
             description = "Costo del producto",
-            example = "$249.990"
+            example = "249990"
     )
-    private String precio;
+    private Integer precio;
 
     @Schema(
             description = "Cántidad disponible del producto",
-            example = ""
+            example = "10"
     )
-    private String stock;
+    private Integer stock;
 
     @Schema(
             description = "Identificador del recurso visual asociado al producto",

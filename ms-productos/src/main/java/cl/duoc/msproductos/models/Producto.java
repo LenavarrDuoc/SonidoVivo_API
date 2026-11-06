@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "PRODUCTOS")
@@ -24,6 +25,9 @@ public class Producto {
 
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
+
+    @Column(name = "caracteristicas")
+    private List<String> caracteristicas;
 
     @Column(name = "precio", nullable = false)
     private Integer precio;

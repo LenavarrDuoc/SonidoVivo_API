@@ -1,11 +1,16 @@
 package cl.duoc.msproductos.services;
 
+import cl.duoc.msproductos.dto.ProductoDTO;
+import cl.duoc.msproductos.mapper.ProductoMapper;
 import cl.duoc.msproductos.models.Producto;
+import cl.duoc.msproductos.repositories.CategoriaProductoRepository;
 import cl.duoc.msproductos.repositories.ProductoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,18 +19,37 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class ProductoService {
 
-    private final ProductoRepository productoRepository;
+    @Autowired
+    private ProductoRepository productoRepository;
 
-    public List<Producto> obtenerTodos() {
-        return productoRepository.findAll();
+    @Autowired
+    private ProductoMapper mapper;
+
+    public List<ProductoDTO> obtenerTodos() {
+        List<ProductoDTO> productosDTO = new ArrayList<>();
+
+        for (Producto producto : productoRepository.findAll()) {
+            ProductoDTO productoDTO = mapper.toDTO(producto);
+            productosDTO.add(productoDTO);
+        }
+
+        return productosDTO;
     }
 
-    public List<Producto> obtenerActivos() {
-        return productoRepository.findByActivoTrue();
+    public List<ProductoDTO> obtenerActivos() {
+        List<ProductoDTO> productosDTO = new ArrayList<>();
+
+        for (Producto producto : productoRepository.findByActivoTrue()) {
+            ProductoDTO productoDTO = mapper.toDTO(producto);
+            productosDTO.add(productoDTO);
+        }
+
+        return productosDTO;
     }
 
-    public Optional<Producto> obtenerPorId(Integer id) {
-        return productoRepository.findById(id);
+    public ProductoDTO obtenerPorId(Integer id) {
+        Producto producto = productoRepository.findById(id).orElse(null);
+        return mapper.toDTO(producto);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -34,15 +58,15 @@ public class ProductoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Optional<Producto> actualizar(Integer id, Producto productoDetalles) {
+    public Optional<Producto> actualizar(Integer id, Producto producto) {
         return productoRepository.findById(id).map(prod -> {
-            prod.setNombre(productoDetalles.getNombre());
-            prod.setDescripcion(productoDetalles.getDescripcion());
-            prod.setPrecio(productoDetalles.getPrecio());
-            prod.setStock(productoDetalles.getStock());
-            prod.setImagenUrl(productoDetalles.getImagenUrl());
-            prod.setActivo(productoDetalles.getActivo());
-            prod.setCategoriaProducto(productoDetalles.getCategoriaProducto());
+            prod.setNombre(producto.getNombre());
+            prod.setDescripcion(producto.getDescripcion());
+            prod.setPrecio(producto.getPrecio());
+            prod.setStock(producto.getStock());
+            prod.setImagenUri(producto.getImagenUri());
+            prod.setActivo(producto.getActivo());
+            prod.setCategoriaProducto(producto.getCategoriaProducto());
             return productoRepository.save(prod);
         });
     }
