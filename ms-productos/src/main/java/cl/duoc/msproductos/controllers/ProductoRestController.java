@@ -1,5 +1,6 @@
 package cl.duoc.msproductos.controllers;
 
+import cl.duoc.msproductos.dto.ProductoDTO;
 import cl.duoc.msproductos.models.Producto;
 import cl.duoc.msproductos.services.ProductoService;
 import lombok.RequiredArgsConstructor;
@@ -17,20 +18,19 @@ public class ProductoRestController {
     private final ProductoService productoService;
 
     @GetMapping
-    public ResponseEntity<List<Producto>> listarTodos() {
+    public ResponseEntity<List<ProductoDTO>> listarTodos() {
         return ResponseEntity.ok(productoService.obtenerTodos());
     }
 
     @GetMapping("/activos")
-    public ResponseEntity<List<Producto>> listarActivos() {
+    public ResponseEntity<List<ProductoDTO>> listarActivos() {
         return ResponseEntity.ok(productoService.obtenerActivos());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Producto> obtenerPorId(@PathVariable Integer id) {
-        return productoService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<ProductoDTO> obtenerPorId(@PathVariable Integer id) {
+        ProductoDTO productoDTO = productoService.obtenerPorId(id);
+        return ResponseEntity.ok(productoDTO);
     }
 
     @PostMapping
