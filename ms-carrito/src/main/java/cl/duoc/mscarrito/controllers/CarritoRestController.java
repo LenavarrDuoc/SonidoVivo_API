@@ -1,5 +1,6 @@
 package cl.duoc.mscarrito.controllers;
 
+import cl.duoc.mscarrito.dto.CarritoDTO;
 import cl.duoc.mscarrito.models.Carrito;
 import cl.duoc.mscarrito.services.CarritoService;
 import lombok.RequiredArgsConstructor;
@@ -17,22 +18,26 @@ public class CarritoRestController {
     private final CarritoService carritoService;
 
     @GetMapping
-    public ResponseEntity<List<Carrito>> listarTodos() {
-        return ResponseEntity.ok(carritoService.obtenerTodos());
+    public ResponseEntity<List<CarritoDTO>> listarTodos() {
+        return ResponseEntity.ok(carritoService.obtenerTodosDTO());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Carrito> obtenerPorId(@PathVariable Integer id) {
-        return carritoService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<CarritoDTO> obtenerPorId(@PathVariable Integer id) {
+        CarritoDTO dto = carritoService.obtenerPorIdDTO(id);
+        if (dto == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(dto);
     }
 
     @GetMapping("/usuario/{idUsuario}")
-    public ResponseEntity<Carrito> obtenerPorIdUsuario(@PathVariable Integer idUsuario) {
-        return carritoService.obtenerPorIdUsuario(idUsuario)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<CarritoDTO> obtenerPorIdUsuario(@PathVariable Integer idUsuario) {
+        CarritoDTO dto = carritoService.obtenerPorIdUsuarioDTO(idUsuario);
+        if (dto == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(dto);
     }
 
     @PostMapping

@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "CARRITOS")
@@ -24,4 +26,15 @@ public class Carrito {
 
     @Column(name = "fecha_actualizacion", nullable = false, insertable = false, updatable = false)
     private LocalDateTime fechaActualizacion;
+
+    @OneToMany(mappedBy = "carrito", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<CarritoDetalle> detalles = new ArrayList<>();
+
+    //Asignación automática de fecha
+    @PrePersist
+    @PreUpdate
+    public void actualizarFecha() {
+        this.fechaActualizacion = LocalDateTime.now();
+    }
 }

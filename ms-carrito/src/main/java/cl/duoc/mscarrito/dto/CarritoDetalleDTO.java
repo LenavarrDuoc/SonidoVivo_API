@@ -1,0 +1,20 @@
+package cl.duoc.mscarrito.dto;
+
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@JsonPropertyOrder({"idCarritoItem", "idProducto", "cantidad", "subtotal", "productoInfo"})
+public class CarritoDetalleDTO {
+    private Integer idCarritoItem;
+    private Integer idProducto;
+    private Integer cantidad;
+    private Integer subtotal;
+    private ProductoDTO productoInfo;
+}

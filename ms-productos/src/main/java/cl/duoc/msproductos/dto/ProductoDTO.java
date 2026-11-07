@@ -75,7 +75,7 @@ public class ProductoDTO {
 
     @Schema(
             description = "Fecha de creación del producto",
-            example = "2026-11-05"
+            example = "05-11-2026"
     )
     private String fechaCreacion;
 
