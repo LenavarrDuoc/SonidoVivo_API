@@ -1,5 +1,6 @@
 package cl.duoc.msusuarios.services;
 
+import cl.duoc.msusuarios.dtos.LoginRequestDTO;
 import cl.duoc.msusuarios.dtos.UsuarioInputDTO;
 import cl.duoc.msusuarios.dtos.UsuarioResponseDTO;
 import cl.duoc.msusuarios.mappers.UsuarioMapper;
@@ -159,6 +160,37 @@ public class UsuarioService {
                 log.warn("Validación fallida: Usuario menor de edad ({} años)", edad);
                 throw new IllegalArgumentException("Debe ser mayor de edad (18 años) para registrarse.");
             }
+        }
+    }
+
+    //Autenticación de credenciales Login:
+    public Optional<UsuarioResponseDTO> autenticarUsuario(LoginRequestDTO loginDto) {
+        log.info("Intento de inicio de sesión para el correo provisto");
+
+        // 1. Buscar al usuario por correo
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByCorreo(loginDto.getCorreo());
+
+        if (usuarioOpt.isEmpty()) {
+            log.warn("Login fallido: Credenciales no válidas para intento de login con correo: {}", loginDto.getCorreo());
+            //Siempre poner el mismo mensaje de inválido sea por contraseña o por correo fallido para no dar pistas en logs sobre qué dato sí coincidió.
+            return Optional.empty(); // O lanzar una excepción de credenciales inválidas
+        }
+
+        Usuario usuarioDb = usuarioOpt.get();
+
+        // 2. MAGIA DE BCRYPT: Compara el texto plano (frontend) con el hash+salt (base de datos)
+        boolean credencialesValidas = passwordEncoder.matches(
+                loginDto.getPassword(), // Lo que digitó el usuario ahora
+                usuarioDb.getPasswordHash() // El super-string de 60 caracteres de la DB
+        );
+
+        if (credencialesValidas) {
+            log.info("Login exitoso para usuario ID: {}", usuarioDb.getIdUsuario());
+            //Siempre poner el mismo mensaje de inválido sea por contraseña o por correo fallido para no dar pistas en logs sobre qué dato sí coincidió.
+            return Optional.of(usuarioMapper.toResponseDTO(usuarioDb));
+        } else {
+            log.warn("Login fallido: Credenciales no válidas. para intento de login con correo: {}", loginDto.getCorreo());
+            return Optional.empty(); // O lanzar una excepción de credenciales inválidas
         }
     }
 }
