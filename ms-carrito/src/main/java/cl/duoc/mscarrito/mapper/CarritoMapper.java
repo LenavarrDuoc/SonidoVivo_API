@@ -9,18 +9,24 @@ import cl.duoc.mscarrito.dto.UsuarioDTO;
 import cl.duoc.mscarrito.models.Carrito;
 import cl.duoc.mscarrito.models.CarritoDetalle;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j // Agregado SLF4J para registrar posibles fallos de comunicación en el mapper
 @Component
 @RequiredArgsConstructor
 public class CarritoMapper {
 
     private final UsuarioClient usuarioClient;
     private final ProductoClient productoClient;
+    //Se inyecta valor de IVA desde application.properties para que, en caso de alterarse variable, se haga fuera de código.
+    @Value("${negocio.impuestos.iva:0.19}")
+    private double tasaIva;
 
     public CarritoDTO toDTO(Carrito carrito) {
         if (carrito == null) {
@@ -32,24 +38,28 @@ public class CarritoMapper {
         try {
             usuarioDTO = usuarioClient.obtenerUsuarioPorId(carrito.getIdUsuario());
         } catch (Exception e) {
-            // Si ms-usuarios no responde o el idUsuario no existe, se mantiene en null sin lanzar excepción
+            log.warn("No se pudo obtener información del usuario ID: {} desde ms-usuarios", carrito.getIdUsuario());
         }
 
-        // 2. Consumo remoto a ms-productos para cada item
+        // 2. Mapeo de items y cálculos usando el precio histórico (congelado)
         List<CarritoDetalleDTO> itemsDTO = new ArrayList<>();
         int acumuladorTotal = 0;
         int cantidadTotalItems = 0;
 
         if (carrito.getDetalles() != null) {
             for (CarritoDetalle detalle : carrito.getDetalles()) {
+
+                // Consultamos ms-productos SOLO para info visual (nombre, categoría, etc.)
                 ProductoDTO productoDTO = null;
                 try {
                     productoDTO = productoClient.obtenerProductoPorId(detalle.getIdProducto());
                 } catch (Exception e) {
-                    // Si ms-productos no responde, se mantiene en null sin romper el flujo
+                    log.warn("No se pudo obtener información del producto ID: {} desde ms-productos", detalle.getIdProducto());
                 }
 
-                int precioUnitario = (productoDTO != null && productoDTO.getPrecio() != null) ? productoDTO.getPrecio() : 0;
+                // CÁLCULO FINANCIERO: Usamos el precio unitario guardado en base de datos, NO el de ms-productos
+                // Se asume que getPrecioUnitario() nunca es null porque es "nullable = false" en BD.
+                int precioUnitario = detalle.getPrecioUnitario() != null ? detalle.getPrecioUnitario() : 0;
                 int subtotalLinea = precioUnitario * detalle.getCantidad();
 
                 acumuladorTotal += subtotalLinea;
@@ -59,6 +69,7 @@ public class CarritoMapper {
                         .idCarritoItem(detalle.getIdCarritoItem())
                         .idProducto(detalle.getIdProducto())
                         .cantidad(detalle.getCantidad())
+                        .precioUnitario(precioUnitario) // Agregado al builder
                         .subtotal(subtotalLinea)
                         .productoInfo(productoDTO)
                         .build());
@@ -67,7 +78,8 @@ public class CarritoMapper {
 
         // 3. Cálculos financieros (Desglose de IVA 19% en Chile)
         int total = acumuladorTotal;
-        int subtotalNeto = (int) Math.round(total / 1.19);
+        double factorImpuesto = 1.0 + tasaIva;
+        int subtotalNeto = (int) Math.round(total / factorImpuesto);
         int iva = total - subtotalNeto;
 
         // 4. Formatear Fecha
