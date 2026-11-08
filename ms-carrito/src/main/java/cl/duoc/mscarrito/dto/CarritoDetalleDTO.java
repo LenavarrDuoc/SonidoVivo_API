@@ -10,11 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonPropertyOrder({"idCarritoItem", "idProducto", "cantidad", "subtotal", "productoInfo"})
+@JsonPropertyOrder({"idCarritoItem", "idProducto", "cantidad", "precioUnitario", "subtotal", "productoInfo"})
 public class CarritoDetalleDTO {
     private Integer idCarritoItem;
     private Integer idProducto;
     private Integer cantidad;
+    private Integer precioUnitario; // Agregado para mantener precio congelado al momento de realizar la query
     private Integer subtotal;
     private ProductoDTO productoInfo;
 }
