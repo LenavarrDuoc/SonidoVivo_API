@@ -1,8 +1,6 @@
 package cl.duoc.msusuarios.services;
 
-import cl.duoc.msusuarios.dtos.LoginRequestDTO;
-import cl.duoc.msusuarios.dtos.UsuarioInputDTO;
-import cl.duoc.msusuarios.dtos.UsuarioResponseDTO;
+import cl.duoc.msusuarios.dtos.*;
 import cl.duoc.msusuarios.mappers.UsuarioMapper;
 import cl.duoc.msusuarios.models.CategoriaInstrumento;
 import cl.duoc.msusuarios.models.EstiloMusical;
@@ -51,6 +49,11 @@ public class UsuarioService {
                 .map(usuarioMapper::toResponseDTO);
     }
 
+    public boolean existsByCorreo(String correo) {
+        log.info("Consultando disponibilidad de un correo electrónico en el sistema");
+        return usuarioRepository.existsByCorreo(correo);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public UsuarioResponseDTO guardar(UsuarioInputDTO dto) {
         log.info("Iniciando guardado de nuevo usuario");
@@ -58,9 +61,17 @@ public class UsuarioService {
         // Validación de mayoría de edad (18 años)
         validarMayoriaEdad(dto.getFechaNacimiento());
 
-        if (usuarioRepository.findByCorreo(dto.getCorreo()).isPresent()) {
-            log.error("Fallo al guardar: Intento de registro con un correo ya existente");
+        // Validación de unicidad de Correo
+        if (usuarioRepository.existsByCorreo(dto.getCorreo())) {
+            log.error("Fallo al guardar: Intento de registro con un correo ya existente: {}", dto.getCorreo());
             throw new IllegalArgumentException("Ya existe una cuenta registrada con este correo electrónico");
+        }
+
+
+        // Validación de unicidad de RUN
+        if (usuarioRepository.existsByRun(dto.getRun())) {
+            log.error("Fallo al guardar: Intento de registro con un RUN ya existente: {}", dto.getRun());
+            throw new IllegalArgumentException("Ya existe una cuenta registrada con este RUN");
         }
 
         Rol rol = rolRepository.findById(dto.getIdRol())
@@ -77,7 +88,7 @@ public class UsuarioService {
 
         Usuario usuario = usuarioMapper.toEntity(dto, rol, estilo, categoriaInst);
 
-        // AQUI ESTÁ EL CAMBIO: Encriptamos la clave y sobreescribimos la que el Mapper puso en texto plano
+        // Encriptación de contraseña
         usuario.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
 
         Usuario usuarioGuardado = usuarioRepository.save(usuario);
@@ -86,58 +97,86 @@ public class UsuarioService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Optional<UsuarioResponseDTO> actualizar(Integer id, UsuarioInputDTO dto) {
-        log.info("Iniciando actualización de usuario ID: {}", id);
+    public Optional<UsuarioResponseDTO> actualizar(Integer id, UsuarioUpdateDTO dto) {
+        log.info("Iniciando actualización de perfil para usuario ID: {}", id);
 
         validarMayoriaEdad(dto.getFechaNacimiento());
 
-        return usuarioRepository.findById(id).map(u -> {
-            if (dto.getIdRol() != null) {
-                Rol rol = rolRepository.findById(dto.getIdRol())
-                        .orElseThrow(() -> new IllegalArgumentException("El Rol indicado no existe."));
-                u.setRol(rol);
+        Usuario usuarioExistente = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con ID: " + id));
+
+        // Validación de correo: solo consultamos la BD si el correo que viene en el DTO es distinto al actual
+        if (!usuarioExistente.getCorreo().equalsIgnoreCase(dto.getCorreo())) {
+            if (usuarioRepository.existsByCorreo(dto.getCorreo())) {
+                log.error("Fallo al actualizar: El correo {} ya pertenece a otro usuario", dto.getCorreo());
+                throw new IllegalArgumentException("El correo electrónico ya está registrado por otro usuario.");
             }
+        }
 
-            if (dto.getIdEstilo() != null) {
-                EstiloMusical estilo = estiloMusicalRepository.findById(dto.getIdEstilo()).orElse(null);
-                u.setEstiloMusical(estilo);
-            } else {
-                u.setEstiloMusical(null);
+        // Validación de RUN: solo consultamos la BD si el RUN que viene en el DTO es distinto al actual
+        if (!usuarioExistente.getRun().equalsIgnoreCase(dto.getRun())) {
+            if (usuarioRepository.existsByRun(dto.getRun())) {
+                log.error("Fallo al actualizar: El RUN {} ya pertenece a otro usuario", dto.getRun());
+                throw new IllegalArgumentException("El RUN ya está registrado por otro usuario.");
             }
+        }
 
-            if (dto.getIdCategoriaInst() != null) {
-                CategoriaInstrumento cat = categoriaInstrumentoRepository.findById(dto.getIdCategoriaInst()).orElse(null);
-                u.setCategoriaInstrumento(cat);
-            } else {
-                u.setCategoriaInstrumento(null);
-            }
+        if (dto.getIdRol() != null) {
+            Rol rol = rolRepository.findById(dto.getIdRol())
+                    .orElseThrow(() -> new IllegalArgumentException("El Rol indicado no existe."));
+            usuarioExistente.setRol(rol);
+        }
 
-            u.setRun(dto.getRun());
-            u.setPnombre(dto.getPnombre());
-            u.setSnombre(dto.getSnombre());
-            u.setApaterno(dto.getApaterno());
-            u.setAmaterno(dto.getAmaterno());
-            u.setCorreo(dto.getCorreo());
+        if (dto.getIdEstilo() != null) {
+            EstiloMusical estilo = estiloMusicalRepository.findById(dto.getIdEstilo()).orElse(null);
+            usuarioExistente.setEstiloMusical(estilo);
+        } else {
+            usuarioExistente.setEstiloMusical(null);
+        }
 
-            // AQUI ESTÁ EL CAMBIO: Si viene una nueva clave en el DTO, la encriptamos.
-            // Si viene nula o vacía, la entidad conservará el hash que ya tenía.
-            if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
-                u.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
-            }
+        if (dto.getIdCategoriaInst() != null) {
+            CategoriaInstrumento cat = categoriaInstrumentoRepository.findById(dto.getIdCategoriaInst()).orElse(null);
+            usuarioExistente.setCategoriaInstrumento(cat);
+        } else {
+            usuarioExistente.setCategoriaInstrumento(null);
+        }
 
-            u.setFechaNacimiento(dto.getFechaNacimiento());
-            u.setDireccion(dto.getDireccion());
-            u.setComuna(dto.getComuna());
+        usuarioExistente.setRun(dto.getRun());
+        usuarioExistente.setPnombre(dto.getPnombre());
+        usuarioExistente.setSnombre(dto.getSnombre());
+        usuarioExistente.setApaterno(dto.getApaterno());
+        usuarioExistente.setAmaterno(dto.getAmaterno());
+        usuarioExistente.setCorreo(dto.getCorreo());
+        usuarioExistente.setFechaNacimiento(dto.getFechaNacimiento());
+        usuarioExistente.setDireccion(dto.getDireccion());
+        usuarioExistente.setComuna(dto.getComuna());
 
-            Usuario usuarioActualizado = usuarioRepository.save(u);
-            log.info("Usuario ID {} actualizado exitosamente", id);
-            return usuarioMapper.toResponseDTO(usuarioActualizado);
-        });
+        // La contraseña permanece intacta, no hay riesgo de sobreescritura
+
+        Usuario usuarioActualizado = usuarioRepository.save(usuarioExistente);
+        log.info("Perfil de usuario ID {} actualizado exitosamente", id);
+        return Optional.of(usuarioMapper.toResponseDTO(usuarioActualizado));
     }
 
-    public boolean existstByCorreo(String correo) {
-        log.info("Consultando disponibilidad de un correo electrónico en el sistema");
-        return usuarioRepository.existsByCorreo(correo);
+    @Transactional(rollbackFor = Exception.class)
+    public boolean actualizarPassword(Integer id, UpdatePasswordDTO dto) {
+        log.info("Iniciando cambio de contraseña para usuario ID: {}", id);
+
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con ID: " + id));
+
+        // 1. Validar que la contraseña actual ingresada coincida con el hash de la DB
+        if (!passwordEncoder.matches(dto.getPasswordActual(), usuario.getPasswordHash())) {
+            log.warn("Fallo al cambiar contraseña para usuario ID {}: Contraseña actual incorrecta", id);
+            throw new IllegalArgumentException("La contraseña actual es incorrecta.");
+        }
+
+        // 2. Encriptar y actualizar con la nueva contraseña
+        usuario.setPasswordHash(passwordEncoder.encode(dto.getNuevaPassword()));
+        usuarioRepository.save(usuario);
+        log.info("Contraseña actualizada exitosamente para usuario ID: {}", id);
+
+        return true;
     }
 
     @Transactional(rollbackFor = Exception.class)

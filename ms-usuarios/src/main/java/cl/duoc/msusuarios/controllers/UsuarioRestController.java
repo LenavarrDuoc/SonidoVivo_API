@@ -1,7 +1,9 @@
 package cl.duoc.msusuarios.controllers;
 
+import cl.duoc.msusuarios.dtos.UpdatePasswordDTO;
 import cl.duoc.msusuarios.dtos.UsuarioInputDTO;
 import cl.duoc.msusuarios.dtos.UsuarioResponseDTO;
+import cl.duoc.msusuarios.dtos.UsuarioUpdateDTO;
 import cl.duoc.msusuarios.services.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -43,22 +45,30 @@ public class UsuarioRestController {
         UsuarioResponseDTO nuevoUsuario = usuarioService.guardar(usuarioInputDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoUsuario);
     }
-
+    //TODO: verificar que método put no revalide pre existencia de run y correo.
     @PutMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody UsuarioInputDTO usuarioInputDTO) {
-        log.info("Recibida petición para actualizar usuario con ID: {}", id);
-        return usuarioService.actualizar(id, usuarioInputDTO)
+    public ResponseEntity<UsuarioResponseDTO> actualizar(
+            @PathVariable Integer id,
+            @Valid @RequestBody UsuarioUpdateDTO usuarioUpdateDTO) {
+        log.info("Recibida petición para actualizar datos del usuario ID: {}", id);
+        return usuarioService.actualizar(id, usuarioUpdateDTO)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> {
-                    log.warn("No se pudo actualizar. Usuario con ID {} no encontrado", id);
-                    return ResponseEntity.notFound().build();
-                });
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/password-update")
+    public ResponseEntity<Void> actualizarPassword(
+            @PathVariable Integer id,
+            @Valid @RequestBody UpdatePasswordDTO updatePasswordDTO) {
+        log.info("Recibida petición para cambiar contraseña de usuario ID: {}", id);
+        usuarioService.actualizarPassword(id, updatePasswordDTO);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/verificar-correo")
     public ResponseEntity<Boolean> verificarCorreo(@RequestParam String correo) {
         log.info("Verificando disponibilidad del correo: {}", correo);
-        boolean existe = usuarioService.existstByCorreo(correo);
+        boolean existe = usuarioService.existsByCorreo(correo);
         return ResponseEntity.ok(existe);
     }
 

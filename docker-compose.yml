@@ -73,6 +73,14 @@ services:
       # Sintaxis de Traefik v3 usando ||
       - "traefik.http.routers.msusuarios.rule=PathPrefix(`/api/v1/usuarios`) || PathPrefix(`/api/v1/roles`) || PathPrefix(`/api/v1/estilos-musicales`) || PathPrefix(`/api/v1/categorias-instrumentos`)"
       - "traefik.http.services.msusuarios.loadbalancer.server.port=8080"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./ms-usuarios/src/
+        - action: rebuild
+          path: ./pom.xml
+        - action: rebuild
+          path: ./ms-usuarios/pom.xml
 
   ms-productos:
     build:
@@ -97,6 +105,14 @@ services:
       # Sintaxis de Traefik v3 usando ||
       - "traefik.http.routers.msproductos.rule=PathPrefix(`/api/v1/productos`) || PathPrefix(`/api/v1/categorias-productos`)"
       - "traefik.http.services.msproductos.loadbalancer.server.port=8080"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./ms-productos/src/
+        - action: rebuild
+          path: ./pom.xml
+        - action: rebuild
+          path: ./ms-productos/pom.xml
 
   ms-carrito:
     build:
@@ -121,6 +137,14 @@ services:
       # Sintaxis de Traefik v3 usando ||
       - "traefik.http.routers.mscarrito.rule=PathPrefix(`/api/v1/carritos`) || PathPrefix(`/api/v1/carrito`)"
       - "traefik.http.services.mscarrito.loadbalancer.server.port=8080"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./ms-carrito/src/
+        - action: rebuild
+          path: ./pom.xml
+        - action: rebuild
+          path: ./ms-carrito/pom.xml
 
   ms-ventas:
     build:
@@ -145,6 +169,14 @@ services:
       # Sintaxis de Traefik v3 usando ||
       - "traefik.http.routers.msventas.rule=PathPrefix(`/api/v1/ventas`) || PathPrefix(`/api/v1/venta-detalles`)"
       - "traefik.http.services.msventas.loadbalancer.server.port=8080"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./ms-ventas/src/
+        - action: rebuild
+          path: ./pom.xml
+        - action: rebuild
+          path: ./ms-ventas/pom.xml
 
   # -------------------------------------
   # BASES DE DATOS
