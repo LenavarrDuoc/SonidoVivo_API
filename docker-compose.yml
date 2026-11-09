@@ -32,7 +32,8 @@ services:
   # - ejecutar construcción del docker-compose desde IDE o comando sudo docker compose up -d --build
   # - abrir http://localhost:8080 para ver Traefik
   # - Swagger está disponible en http://localhost/swagger-ui/.
-  # - para abrir cada endpoint que se requiera, abrir http://localhost/(el endpoint requerido)
+  # - para abrir cada endpoint que se requiera, abrir http://localhost/(el endpoint requerido).
+  # - las etiquetas (labels) que enrutan para traefik se usan en el compose solo en desarrollo. Para producción directa con Docker o con Kubernetes, se utilizan archivos de configuración específicos.
   swagger-ui:
     image: swaggerapi/swagger-ui:latest
     container_name: sonidovivo-swagger
@@ -135,7 +136,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.mscarrito.entrypoints=web"
       # Sintaxis de Traefik v3 usando ||
-      - "traefik.http.routers.mscarrito.rule=PathPrefix(`/api/v1/carritos`) || PathPrefix(`/api/v1/carrito`)"
+      - "traefik.http.routers.mscarrito.rule=PathPrefix(`/api/v1/carritos`)"
       - "traefik.http.services.mscarrito.loadbalancer.server.port=8080"
     develop:
       watch:
