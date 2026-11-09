@@ -1,29 +1,191 @@
+networks:
+  sonidovivo-net:
+    name: sonidovivo-net
+    driver: bridge
+
 services:
+  # -------------------------------------
+  # TRAEFIK (Reverse Proxy y Balanceador)
+  # -------------------------------------
+  traefik:
+    image: traefik:v3
+    container_name: sonidovivo-traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=sonidovivo-net"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - sonidovivo-net
+    restart: always
+
+  # -------------------------------------
+  # CENTRALIZED SWAGGER UI
+  # -------------------------------------
+  # Ejecución:
+  # - ejecutar construcción del docker-compose desde IDE o comando sudo docker compose up -d --build
+  # - abrir http://localhost:8080 para ver Traefik
+  # - Swagger está disponible en http://localhost/swagger-ui/.
+  # - para abrir cada endpoint que se requiera, abrir http://localhost/(el endpoint requerido)
+  swagger-ui:
+    image: swaggerapi/swagger-ui:latest
+    container_name: sonidovivo-swagger
+    environment:
+      BASE_URL: /swagger-ui
+      URLS: '[{"name": "Usuarios API", "url": "/api/v1/usuarios/v3/api-docs"}, {"name": "Productos API", "url": "/api/v1/productos/v3/api-docs"}, {"name": "Carrito API", "url": "/api/v1/carritos/v3/api-docs"}, {"name": "Ventas API", "url": "/api/v1/ventas/v3/api-docs"}]'
+    networks:
+      - sonidovivo-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.swagger.entrypoints=web"
+      - "traefik.http.routers.swagger.rule=PathPrefix(`/swagger-ui`)"
+      - "traefik.http.services.swagger.loadbalancer.server.port=8080"
+
+  # -------------------------------------
+  # MICROSERVICIOS
+  # -------------------------------------
+  ms-usuarios:
+    build:
+      context: .
+      args:
+        MODULE_NAME: ms-usuarios
+    container_name: ms-usuarios
+    restart: on-failure
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_usuarios?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SERVER_PORT=8080
+    networks:
+      - sonidovivo-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.msusuarios.entrypoints=web"
+      # Sintaxis de Traefik v3 usando ||
+      - "traefik.http.routers.msusuarios.rule=PathPrefix(`/api/v1/usuarios`) || PathPrefix(`/api/v1/roles`) || PathPrefix(`/api/v1/estilos-musicales`) || PathPrefix(`/api/v1/categorias-instrumentos`)"
+      - "traefik.http.services.msusuarios.loadbalancer.server.port=8080"
+
+  ms-productos:
+    build:
+      context: .
+      args:
+        MODULE_NAME: ms-productos
+    container_name: ms-productos
+    restart: on-failure
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_productos?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SERVER_PORT=8080
+    networks:
+      - sonidovivo-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.msproductos.entrypoints=web"
+      # Sintaxis de Traefik v3 usando ||
+      - "traefik.http.routers.msproductos.rule=PathPrefix(`/api/v1/productos`) || PathPrefix(`/api/v1/categorias-productos`)"
+      - "traefik.http.services.msproductos.loadbalancer.server.port=8080"
+
+  ms-carrito:
+    build:
+      context: .
+      args:
+        MODULE_NAME: ms-carrito
+    container_name: ms-carrito
+    restart: on-failure
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_carrito?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SERVER_PORT=8080
+    networks:
+      - sonidovivo-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mscarrito.entrypoints=web"
+      # Sintaxis de Traefik v3 usando ||
+      - "traefik.http.routers.mscarrito.rule=PathPrefix(`/api/v1/carritos`) || PathPrefix(`/api/v1/carrito`)"
+      - "traefik.http.services.mscarrito.loadbalancer.server.port=8080"
+
+  ms-ventas:
+    build:
+      context: .
+      args:
+        MODULE_NAME: ms-ventas
+    container_name: ms-ventas
+    restart: on-failure
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_ventas?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SERVER_PORT=8080
+    networks:
+      - sonidovivo-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.msventas.entrypoints=web"
+      # Sintaxis de Traefik v3 usando ||
+      - "traefik.http.routers.msventas.rule=PathPrefix(`/api/v1/ventas`) || PathPrefix(`/api/v1/venta-detalles`)"
+      - "traefik.http.services.msventas.loadbalancer.server.port=8080"
+
+  # -------------------------------------
+  # BASES DE DATOS
+  # -------------------------------------
   mysql:
     image: mysql:8.0
     container_name: sonidovivo-mysql
     restart: always
-    command: --lower_case_table_names=1 # <--- para compatibilidad lower upper case en declaración de nombres de tablas.
+    command: --lower_case_table_names=1
     environment:
-      MYSQL_DATABASE: db_usuarios
       MYSQL_ROOT_PASSWORD: Admin123!
     ports:
-      - "3306"
+      - "3306:3306"
+    networks:
+      - sonidovivo-net
     volumes:
       - mysql_data:/var/lib/mysql
       - ./docker-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-pAdmin123!"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
 
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
+    image: phpmyadmin:latest
     container_name: sonidovivo-phpmyadmin
     restart: always
     environment:
       PMA_HOST: mysql
       PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: Admin123!
     ports:
-      - "80"
+      - "8081:80"
+    networks:
+      - sonidovivo-net
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
 
 volumes:
   mysql_data:

@@ -13,19 +13,34 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // 1. Creamos el Bean de BCrypt para poder inyectarlo en nuestro Service
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // 2. Deshabilitamos la seguridad por defecto para que los endpoints sigan siendo públicos
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable) // Deshabilitar CSRF porque es una API REST
+                .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll() // Permitir todas las peticiones sin login
+                        // 1. Permitir acceso libre a los endpoints de especificación OpenAPI y Swagger
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/api/v1/usuarios/v3/api-docs"
+                        ).permitAll()
+
+                        // 2. Rutas públicas del microservicio
+                        .requestMatchers(
+                                "/api/v1/usuarios/**",
+                                "/api/v1/roles/**",
+                                "/api/v1/estilos-musicales/**",
+                                "/api/v1/categorias-instrumentos/**"
+                        ).permitAll()
+
+                        // 3. Cualquier otra petición
+                        .anyRequest().permitAll() // Cambiar a .authenticated() en el futuro al implementar JWT
                 );
         return http.build();
     }

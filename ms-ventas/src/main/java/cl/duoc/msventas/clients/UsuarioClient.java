@@ -6,8 +6,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 // Asumiendo que ms-usuarios corre en el puerto 8081
-@FeignClient(name = "ms-usuarios", url = "localhost:8081/api/v1/usuarios")
+@FeignClient(name = "ms-usuarios", url = "${application.clients.usuarios-url:http://localhost:8080}")
 public interface UsuarioClient {
-    @GetMapping("/{id}")
+
+    @GetMapping("/api/v1/usuarios/{id}")
     UsuarioDTO obtenerPorId(@PathVariable("id") Integer id);
 }
