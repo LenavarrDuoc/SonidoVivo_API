@@ -2,13 +2,16 @@ package cl.duoc.msproductos.controllers;
 
 import cl.duoc.msproductos.models.CategoriaProducto;
 import cl.duoc.msproductos.services.CategoriaProductoService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/categorias-productos")
 @RequiredArgsConstructor
@@ -18,34 +21,56 @@ public class CategoriaProductoRestController {
 
     @GetMapping
     public ResponseEntity<List<CategoriaProducto>> listarTodos() {
-        return ResponseEntity.ok(categoriaProductoService.obtenerTodos());
+        log.info("Recibiendo solicitud para listar todas las categorías de productos.");
+        List<CategoriaProducto> categorias = categoriaProductoService.obtenerTodos();
+        log.info("Se encontraron {} categorías de productos.", categorias.size());
+        return ResponseEntity.ok(categorias);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<CategoriaProducto> obtenerPorId(@PathVariable Integer id) {
+        log.info("Recibiendo solicitud para obtener la categoría de producto con ID: {}", id);
         return categoriaProductoService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .map(categoria -> {
+                    log.info("Categoría de producto con ID: {} encontrada exitosamente.", id);
+                    return ResponseEntity.ok(categoria);
+                })
+                .orElseGet(() -> {
+                    log.warn("Categoría de producto con ID: {} no encontrada.", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     @PostMapping
-    public ResponseEntity<CategoriaProducto> crear(@RequestBody CategoriaProducto categoria) {
+    public ResponseEntity<CategoriaProducto> crear(@Valid @RequestBody CategoriaProducto categoria) {
+        log.info("Recibiendo solicitud para crear una nueva categoría de producto: {}", categoria.getNombreCategoriaProd());
         CategoriaProducto nuevaCategoria = categoriaProductoService.guardar(categoria);
+        log.info("Categoría de producto creada exitosamente con ID: {}", nuevaCategoria.getIdCategoriaProd());
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevaCategoria);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CategoriaProducto> actualizar(@PathVariable Integer id, @RequestBody CategoriaProducto categoria) {
+    public ResponseEntity<CategoriaProducto> actualizar(@PathVariable Integer id, @Valid @RequestBody CategoriaProducto categoria) {
+        log.info("Recibiendo solicitud para actualizar la categoría de producto con ID: {}", id);
         return categoriaProductoService.actualizar(id, categoria)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .map(actualizada -> {
+                    log.info("Categoría de producto con ID: {} actualizada exitosamente.", id);
+                    return ResponseEntity.ok(actualizada);
+                })
+                .orElseGet(() -> {
+                    log.warn("No se pudo actualizar. Categoría de producto con ID: {} no encontrada.", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
+        log.info("Recibiendo solicitud para eliminar la categoría de producto con ID: {}", id);
         if (categoriaProductoService.eliminar(id)) {
+            log.info("Categoría de producto con ID: {} eliminada exitosamente.", id);
             return ResponseEntity.noContent().build();
         }
+        log.warn("No se pudo eliminar. Categoría de producto con ID: {} no encontrada.", id);
         return ResponseEntity.notFound().build();
     }
 }

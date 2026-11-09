@@ -2,13 +2,16 @@ package cl.duoc.msusuarios.controllers;
 
 import cl.duoc.msusuarios.models.EstiloMusical;
 import cl.duoc.msusuarios.services.EstiloMusicalService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/estilos-musicales")
 @RequiredArgsConstructor
@@ -16,37 +19,59 @@ public class EstiloMusicalRestController {
 
     private final EstiloMusicalService estiloMusicalService;
 
-    //Este endpoint debe ser consumido por el ForntEnd al cargar la lista de estilos musicales en "Formulario de Registro".
+    // Este endpoint debe ser consumido por el FrontEnd al cargar la lista de estilos musicales en "Formulario de Registro".
     @GetMapping
     public ResponseEntity<List<EstiloMusical>> listarTodos() {
-        return ResponseEntity.ok(estiloMusicalService.obtenerTodos());
+        log.info("Recibiendo solicitud para listar todos los estilos musicales.");
+        List<EstiloMusical> estilos = estiloMusicalService.obtenerTodos();
+        log.info("Se encontraron {} estilos musicales.", estilos.size());
+        return ResponseEntity.ok(estilos);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<EstiloMusical> obtenerPorId(@PathVariable Integer id) {
+        log.info("Recibiendo solicitud para obtener el estilo musical con ID: {}", id);
         return estiloMusicalService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .map(estilo -> {
+                    log.info("Estilo musical con ID: {} encontrado exitosamente.", id);
+                    return ResponseEntity.ok(estilo);
+                })
+                .orElseGet(() -> {
+                    log.warn("Estilo musical con ID: {} no encontrado.", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     @PostMapping
-    public ResponseEntity<EstiloMusical> crear(@RequestBody EstiloMusical estilo) {
+    public ResponseEntity<EstiloMusical> crear(@Valid @RequestBody EstiloMusical estilo) {
+        log.info("Recibiendo solicitud para crear un nuevo estilo musical: {}", estilo.getNombreEstilo());
         EstiloMusical nuevoEstilo = estiloMusicalService.guardar(estilo);
+        log.info("Estilo musical creado exitosamente con ID: {}", nuevoEstilo.getIdEstilo());
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoEstilo);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EstiloMusical> actualizar(@PathVariable Integer id, @RequestBody EstiloMusical estilo) {
+    public ResponseEntity<EstiloMusical> actualizar(@PathVariable Integer id, @Valid @RequestBody EstiloMusical estilo) {
+        log.info("Recibiendo solicitud para actualizar el estilo musical con ID: {}", id);
         return estiloMusicalService.actualizar(id, estilo)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .map(actualizado -> {
+                    log.info("Estilo musical con ID: {} actualizado exitosamente.", id);
+                    return ResponseEntity.ok(actualizado);
+                })
+                .orElseGet(() -> {
+                    log.warn("No se pudo actualizar. Estilo musical con ID: {} no encontrado.", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
+        log.info("Recibiendo solicitud para eliminar el estilo musical con ID: {}", id);
         if (estiloMusicalService.eliminar(id)) {
+            log.info("Estilo musical con ID: {} eliminado exitosamente.", id);
             return ResponseEntity.noContent().build();
         }
+        log.warn("No se pudo eliminar. Estilo musical con ID: {} no encontrado.", id);
         return ResponseEntity.notFound().build();
     }
 }
