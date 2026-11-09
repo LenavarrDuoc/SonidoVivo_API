@@ -1,5 +1,6 @@
 package cl.duoc.msusuarios.dtos;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.*;
@@ -9,6 +10,10 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonPropertyOrder({
+        "passwordActual",
+        "nuevaPassword"
+})
 public class UpdatePasswordDTO {
 
     @NotBlank(message = "Debe ingresar su contraseña actual")

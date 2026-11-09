@@ -1,5 +1,6 @@
 package cl.duoc.msusuarios.dtos;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -10,6 +11,20 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonPropertyOrder({
+        "run",
+        "pnombre",
+        "snombre",
+        "apaterno",
+        "amaterno",
+        "correo",
+        "fechaNacimiento",
+        "direccion",
+        "comuna",
+        "idRol",
+        "idEstilo",
+        "idCategoriaInst"
+})
 public class UsuarioUpdateDTO {
 
     @NotBlank(message = "El RUN no puede estar vacío")

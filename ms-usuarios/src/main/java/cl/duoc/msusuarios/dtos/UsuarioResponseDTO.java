@@ -1,5 +1,6 @@
 package cl.duoc.msusuarios.dtos;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
 @Getter
@@ -7,6 +8,22 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonPropertyOrder({
+        "idUsuario",
+        "run",
+        "pnombre",
+        "snombre",
+        "apaterno",
+        "amaterno",
+        "correo",
+        "fechaNacimiento",
+        "direccion",
+        "comuna",
+        "fechaRegistro",
+        "nombreRol",
+        "nombreEstilo",
+        "nombreCategoriaInst"
+})
 public class UsuarioResponseDTO {
     private Integer idUsuario;
     private String run;
