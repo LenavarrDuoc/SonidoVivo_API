@@ -1,14 +1,19 @@
 package cl.duoc.msusuarios.controllers;
 
-import cl.duoc.msusuarios.models.EstiloMusical;
+import cl.duoc.msusuarios.dtos.EstiloMusicalInputDTO;
+import cl.duoc.msusuarios.dtos.EstiloMusicalResponseDTO;
+import cl.duoc.msusuarios.dtos.EstiloMusicalUpdateDTO;
 import cl.duoc.msusuarios.services.EstiloMusicalService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/estilos-musicales")
 @RequiredArgsConstructor
@@ -16,34 +21,44 @@ public class EstiloMusicalRestController {
 
     private final EstiloMusicalService estiloMusicalService;
 
-    //Este endpoint debe ser consumido por el ForntEnd al cargar la lista de estilos musicales en "Formulario de Registro".
     @GetMapping
-    public ResponseEntity<List<EstiloMusical>> listarTodos() {
+    public ResponseEntity<List<EstiloMusicalResponseDTO>> listarTodos() {
+        log.info("Petición REST recibida para listar todos los estilos musicales");
         return ResponseEntity.ok(estiloMusicalService.obtenerTodos());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EstiloMusical> obtenerPorId(@PathVariable Integer id) {
+    public ResponseEntity<EstiloMusicalResponseDTO> obtenerPorId(@PathVariable Integer id) {
+        log.info("Petición REST recibida para consultar estilo musical con ID: {}", id);
         return estiloMusicalService.obtenerPorId(id)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> {
+                    log.warn("Consulta fallida: Estilo musical con ID: {} no encontrado", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     @PostMapping
-    public ResponseEntity<EstiloMusical> crear(@RequestBody EstiloMusical estilo) {
-        EstiloMusical nuevoEstilo = estiloMusicalService.guardar(estilo);
+    public ResponseEntity<EstiloMusicalResponseDTO> crear(@Valid @RequestBody EstiloMusicalInputDTO inputDTO) {
+        log.info("Petición REST recibida para crear un nuevo estilo musical");
+        EstiloMusicalResponseDTO nuevoEstilo = estiloMusicalService.guardar(inputDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoEstilo);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EstiloMusical> actualizar(@PathVariable Integer id, @RequestBody EstiloMusical estilo) {
-        return estiloMusicalService.actualizar(id, estilo)
+    public ResponseEntity<EstiloMusicalResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody EstiloMusicalUpdateDTO updateDTO) {
+        log.info("Petición REST recibida para actualizar estilo musical con ID: {}", id);
+        return estiloMusicalService.actualizar(id, updateDTO)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> {
+                    log.warn("Actualización fallida: Estilo musical con ID: {} no encontrado", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
+        log.info("Petición REST recibida para eliminar estilo musical con ID: {}", id);
         if (estiloMusicalService.eliminar(id)) {
             return ResponseEntity.noContent().build();
         }
