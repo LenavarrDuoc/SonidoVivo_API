@@ -1,6 +1,8 @@
 package cl.duoc.msusuarios.controllers;
 
-import cl.duoc.msusuarios.models.EstiloMusical;
+import cl.duoc.msusuarios.dtos.EstiloMusicalInputDTO;
+import cl.duoc.msusuarios.dtos.EstiloMusicalResponseDTO;
+import cl.duoc.msusuarios.dtos.EstiloMusicalUpdateDTO;
 import cl.duoc.msusuarios.services.EstiloMusicalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,16 +23,16 @@ public class EstiloMusicalRestController {
 
     // Este endpoint debe ser consumido por el FrontEnd al cargar la lista de estilos musicales en "Formulario de Registro".
     @GetMapping
-    public ResponseEntity<List<EstiloMusical>> listarTodos() {
-        log.info("Recibiendo solicitud para listar todos los estilos musicales.");
-        List<EstiloMusical> estilos = estiloMusicalService.obtenerTodos();
+    public ResponseEntity<List<EstiloMusicalResponseDTO>> listarTodos() {
+        log.info("Petición REST recibida para listar todos los estilos musicales");
+        List<EstiloMusicalResponseDTO> estilos = estiloMusicalService.obtenerTodos();
         log.info("Se encontraron {} estilos musicales.", estilos.size());
         return ResponseEntity.ok(estilos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EstiloMusical> obtenerPorId(@PathVariable Integer id) {
-        log.info("Recibiendo solicitud para obtener el estilo musical con ID: {}", id);
+    public ResponseEntity<EstiloMusicalResponseDTO> obtenerPorId(@PathVariable Integer id) {
+        log.info("Petición REST recibida para consultar estilo musical con ID: {}", id);
         return estiloMusicalService.obtenerPorId(id)
                 .map(estilo -> {
                     log.info("Estilo musical con ID: {} encontrado exitosamente.", id);
@@ -43,17 +45,17 @@ public class EstiloMusicalRestController {
     }
 
     @PostMapping
-    public ResponseEntity<EstiloMusical> crear(@Valid @RequestBody EstiloMusical estilo) {
-        log.info("Recibiendo solicitud para crear un nuevo estilo musical: {}", estilo.getNombreEstilo());
-        EstiloMusical nuevoEstilo = estiloMusicalService.guardar(estilo);
+    public ResponseEntity<EstiloMusicalResponseDTO> crear(@Valid @RequestBody EstiloMusicalInputDTO inputDTO) {
+        log.info("Petición REST recibida para crear un nuevo estilo musical");
+        EstiloMusicalResponseDTO nuevoEstilo = estiloMusicalService.guardar(inputDTO);
         log.info("Estilo musical creado exitosamente con ID: {}", nuevoEstilo.getIdEstilo());
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoEstilo);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EstiloMusical> actualizar(@PathVariable Integer id, @Valid @RequestBody EstiloMusical estilo) {
+    public ResponseEntity<EstiloMusicalResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody EstiloMusicalUpdateDTO updateDTO) {
         log.info("Recibiendo solicitud para actualizar el estilo musical con ID: {}", id);
-        return estiloMusicalService.actualizar(id, estilo)
+        return estiloMusicalService.actualizar(id, updateDTO)
                 .map(actualizado -> {
                     log.info("Estilo musical con ID: {} actualizado exitosamente.", id);
                     return ResponseEntity.ok(actualizado);

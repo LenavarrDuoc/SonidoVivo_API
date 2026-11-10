@@ -25,3 +25,11 @@ CREATE TABLE PRODUCTOS (
     CONSTRAINT chk_stock_positivo
        CHECK (stock >= 0)
 ) ENGINE=InnoDB;
+
+-- 3. CARACTERISTICAS PRODUCTOS
+CREATE TABLE CARACTERISTICAS_PRODUCTOS (
+                                           id_producto INT NOT NULL,
+                                           caracteristica VARCHAR(255) NOT NULL,
+                                           CONSTRAINT fk_caract_producto
+                                               FOREIGN KEY (id_producto) REFERENCES PRODUCTOS(id_producto)
+) ENGINE=InnoDB;

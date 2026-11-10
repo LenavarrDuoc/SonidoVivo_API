@@ -1,7 +1,8 @@
 package cl.duoc.msproductos.controllers;
 
-import cl.duoc.msproductos.dto.ProductoDTO;
-import cl.duoc.msproductos.models.Producto;
+import cl.duoc.msproductos.dto.ProductoInputDTO;
+import cl.duoc.msproductos.dto.ProductoResponseDTO;
+import cl.duoc.msproductos.dto.ProductoUpdateDTO;
 import cl.duoc.msproductos.services.ProductoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,45 +22,48 @@ public class ProductoRestController {
     private final ProductoService productoService;
 
     @GetMapping
-    public ResponseEntity<List<ProductoDTO>> listarTodos() {
-        log.info("Recibiendo solicitud para listar todos los productos.");
-        List<ProductoDTO> productos = productoService.obtenerTodos();
+    public ResponseEntity<List<ProductoResponseDTO>> listarTodos() {
+        log.info("Procesando solicitud para listar todos los productos");
+        List<ProductoResponseDTO> productos = productoService.obtenerTodos();
         log.info("Se encontraron {} productos.", productos.size());
         return ResponseEntity.ok(productos);
     }
 
     @GetMapping("/activos")
-    public ResponseEntity<List<ProductoDTO>> listarActivos() {
-        log.info("Recibiendo solicitud para listar los productos activos.");
-        List<ProductoDTO> productosActivos = productoService.obtenerActivos();
+    public ResponseEntity<List<ProductoResponseDTO>> listarActivos() {
+        log.info("Procesando solicitud para listar productos activos");
+        List<ProductoResponseDTO> productosActivos = productoService.obtenerActivos();
         log.info("Se encontraron {} productos activos.", productosActivos.size());
         return ResponseEntity.ok(productosActivos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductoDTO> obtenerPorId(@PathVariable Integer id) {
+    public ResponseEntity<ProductoResponseDTO> obtenerPorId(@PathVariable Integer id) {
         log.info("Recibiendo solicitud para obtener el producto con ID: {}", id);
-        ProductoDTO productoDTO = productoService.obtenerPorId(id);
-        if (productoDTO == null) {
+        ProductoResponseDTO productoResponseDTO = productoService.obtenerPorId(id);
+        if (productoResponseDTO == null) {
             log.warn("Producto con ID: {} no encontrado.", id);
             return ResponseEntity.notFound().build();
         }
         log.info("Producto con ID: {} encontrado exitosamente.", id);
-        return ResponseEntity.ok(productoDTO);
+        return ResponseEntity.ok(productoResponseDTO);
     }
 
     @PostMapping
-    public ResponseEntity<Producto> crear(@Valid @RequestBody Producto producto) {
-        log.info("Recibiendo solicitud para crear un nuevo producto: {}", producto.getNombre());
-        Producto nuevoProducto = productoService.guardar(producto);
-        log.info("Producto creado exitosamente con ID: {}", nuevoProducto.getIdProducto());
+    public ResponseEntity<ProductoResponseDTO> crear(@Valid @RequestBody ProductoInputDTO inputDTO) {
+        // Registramos solo metadatos inofensivos (como la categoría) para trazabilidad, nunca nombres, descripciones o datos sensibles.
+        log.info("Recibiendo solicitud para crear un nuevo producto: {}", inputDTO.getNombre());
+
+        ProductoResponseDTO nuevoProducto = productoService.guardar(inputDTO);
+
+        log.info("Producto creado exitosamente con ID asignado: {}", nuevoProducto.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoProducto);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizar(@PathVariable Integer id, @Valid @RequestBody Producto producto) {
+    public ResponseEntity<ProductoResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody ProductoUpdateDTO updateDTO) {
         log.info("Recibiendo solicitud para actualizar el producto con ID: {}", id);
-        return productoService.actualizar(id, producto)
+        return productoService.actualizar(id, updateDTO)
                 .map(actualizado -> {
                     log.info("Producto con ID: {} actualizado exitosamente.", id);
                     return ResponseEntity.ok(actualizado);

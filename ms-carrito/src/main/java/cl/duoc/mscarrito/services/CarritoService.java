@@ -121,7 +121,7 @@ public class CarritoService {
             ProductoDTO producto;
             try {
                 log.debug("Consultando ms-productos para el producto ID: {}", nuevoDetalle.getIdProducto());
-                producto = productoClient.obtenerProductoPorId(nuevoDetalle.getIdProducto());
+                producto = productoClient.obtenerPorId(nuevoDetalle.getIdProducto());
             } catch (Exception e) {
                 // Capturamos la excepción de Feign para registrar el log.error
                 log.error("Fallo de comunicación con ms-productos al consultar ID: {}", nuevoDetalle.getIdProducto(), e);

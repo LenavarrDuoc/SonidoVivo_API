@@ -1,6 +1,8 @@
 package cl.duoc.msproductos.controllers;
 
-import cl.duoc.msproductos.models.CategoriaProducto;
+import cl.duoc.msproductos.dto.CategoriaProductoInputDTO;
+import cl.duoc.msproductos.dto.CategoriaProductoResponseDTO;
+import cl.duoc.msproductos.dto.CategoriaProductoUpdateDTO;
 import cl.duoc.msproductos.services.CategoriaProductoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,16 +22,16 @@ public class CategoriaProductoRestController {
     private final CategoriaProductoService categoriaProductoService;
 
     @GetMapping
-    public ResponseEntity<List<CategoriaProducto>> listarTodos() {
+    public ResponseEntity<List<CategoriaProductoResponseDTO>> listarTodos() {
         log.info("Recibiendo solicitud para listar todas las categorías de productos.");
-        List<CategoriaProducto> categorias = categoriaProductoService.obtenerTodos();
+        List<CategoriaProductoResponseDTO> categorias = categoriaProductoService.obtenerTodos();
         log.info("Se encontraron {} categorías de productos.", categorias.size());
         return ResponseEntity.ok(categorias);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CategoriaProducto> obtenerPorId(@PathVariable Integer id) {
-        log.info("Recibiendo solicitud para obtener la categoría de producto con ID: {}", id);
+    public ResponseEntity<CategoriaProductoResponseDTO> obtenerPorId(@PathVariable Integer id) {
+        log.info("Petición recibida para consultar categoría con ID: {}", id);
         return categoriaProductoService.obtenerPorId(id)
                 .map(categoria -> {
                     log.info("Categoría de producto con ID: {} encontrada exitosamente.", id);
@@ -42,17 +44,17 @@ public class CategoriaProductoRestController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoriaProducto> crear(@Valid @RequestBody CategoriaProducto categoria) {
-        log.info("Recibiendo solicitud para crear una nueva categoría de producto: {}", categoria.getNombreCategoriaProd());
-        CategoriaProducto nuevaCategoria = categoriaProductoService.guardar(categoria);
+    public ResponseEntity<CategoriaProductoResponseDTO> crear(@Valid @RequestBody CategoriaProductoInputDTO inputDTO) {
+        log.info("Petición recibida para crear una nueva categoría");
+        CategoriaProductoResponseDTO nuevaCategoria = categoriaProductoService.guardar(inputDTO);
         log.info("Categoría de producto creada exitosamente con ID: {}", nuevaCategoria.getIdCategoriaProd());
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevaCategoria);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CategoriaProducto> actualizar(@PathVariable Integer id, @Valid @RequestBody CategoriaProducto categoria) {
+    public ResponseEntity<CategoriaProductoResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody CategoriaProductoUpdateDTO updateDTO) {
         log.info("Recibiendo solicitud para actualizar la categoría de producto con ID: {}", id);
-        return categoriaProductoService.actualizar(id, categoria)
+        return categoriaProductoService.actualizar(id, updateDTO)
                 .map(actualizada -> {
                     log.info("Categoría de producto con ID: {} actualizada exitosamente.", id);
                     return ResponseEntity.ok(actualizada);

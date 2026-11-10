@@ -36,7 +36,7 @@ public class CarritoMapper {
         // 1. Consumo remoto a ms-usuarios (Sincronizado con UsuarioResponseDTO)
         UsuarioDTO usuarioDTO = null;
         try {
-            usuarioDTO = usuarioClient.obtenerUsuarioPorId(carrito.getIdUsuario());
+            usuarioDTO = usuarioClient.obtenerPorId(carrito.getIdUsuario());
         } catch (Exception e) {
             log.warn("No se pudo obtener información del usuario ID: {} desde ms-usuarios", carrito.getIdUsuario());
         }
@@ -52,7 +52,7 @@ public class CarritoMapper {
                 // Consultamos ms-productos SOLO para info visual (nombre, categoría, etc.)
                 ProductoDTO productoDTO = null;
                 try {
-                    productoDTO = productoClient.obtenerProductoPorId(detalle.getIdProducto());
+                    productoDTO = productoClient.obtenerPorId(detalle.getIdProducto());
                 } catch (Exception e) {
                     log.warn("No se pudo obtener información del producto ID: {} desde ms-productos", detalle.getIdProducto());
                 }

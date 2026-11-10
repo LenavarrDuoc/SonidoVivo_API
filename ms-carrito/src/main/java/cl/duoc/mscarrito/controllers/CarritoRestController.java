@@ -38,7 +38,7 @@ public class CarritoRestController {
         return ResponseEntity.ok(dto);
     }
 
-    @GetMapping("/usuario/{idUsuario}")
+    @GetMapping("/by-usuario/{idUsuario}")
     public ResponseEntity<CarritoDTO> obtenerPorIdUsuario(@PathVariable Integer idUsuario) {
         log.info("Recibiendo solicitud para obtener el carrito del usuario con ID: {}", idUsuario);
         CarritoDTO dto = carritoService.obtenerPorIdUsuarioDTO(idUsuario);

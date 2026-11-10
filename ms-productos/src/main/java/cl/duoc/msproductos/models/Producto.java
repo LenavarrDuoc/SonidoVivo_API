@@ -26,7 +26,12 @@ public class Producto {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @Column(name = "caracteristicas")
+    @ElementCollection
+    @CollectionTable(
+            name = "CARACTERISTICAS_PRODUCTOS",
+            joinColumns = @JoinColumn(name = "id_producto")
+    )
+    @Column(name = "caracteristica")
     private List<String> caracteristicas;
 
     @Column(name = "precio", nullable = false)
