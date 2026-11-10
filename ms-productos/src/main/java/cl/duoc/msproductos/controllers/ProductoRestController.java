@@ -24,26 +24,35 @@ public class ProductoRestController {
     @GetMapping
     public ResponseEntity<List<ProductoResponseDTO>> listarTodos() {
         log.info("Procesando solicitud para listar todos los productos");
-        return ResponseEntity.ok(productoService.obtenerTodos());
+        List<ProductoResponseDTO> productos = productoService.obtenerTodos();
+        log.info("Se encontraron {} productos.", productos.size());
+        return ResponseEntity.ok(productos);
     }
 
     @GetMapping("/activos")
     public ResponseEntity<List<ProductoResponseDTO>> listarActivos() {
         log.info("Procesando solicitud para listar productos activos");
-        return ResponseEntity.ok(productoService.obtenerActivos());
+        List<ProductoResponseDTO> productosActivos = productoService.obtenerActivos();
+        log.info("Se encontraron {} productos activos.", productosActivos.size());
+        return ResponseEntity.ok(productosActivos);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductoResponseDTO> obtenerPorId(@PathVariable Integer id) {
-        log.info("Procesando solicitud para consultar producto con ID: {}", id);
+        log.info("Recibiendo solicitud para obtener el producto con ID: {}", id);
         ProductoResponseDTO productoResponseDTO = productoService.obtenerPorId(id);
+        if (productoResponseDTO == null) {
+            log.warn("Producto con ID: {} no encontrado.", id);
+            return ResponseEntity.notFound().build();
+        }
+        log.info("Producto con ID: {} encontrado exitosamente.", id);
         return ResponseEntity.ok(productoResponseDTO);
     }
 
     @PostMapping
     public ResponseEntity<ProductoResponseDTO> crear(@Valid @RequestBody ProductoInputDTO inputDTO) {
         // Registramos solo metadatos inofensivos (como la categoría) para trazabilidad, nunca nombres, descripciones o datos sensibles.
-        log.info("Iniciando creación de nuevo producto (Categoría ID: {})", inputDTO.getIdCategoriaProducto());
+        log.info("Recibiendo solicitud para crear un nuevo producto: {}", inputDTO.getNombre());
 
         ProductoResponseDTO nuevoProducto = productoService.guardar(inputDTO);
 
@@ -53,29 +62,26 @@ public class ProductoRestController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductoResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody ProductoUpdateDTO updateDTO) {
-        log.info("Iniciando actualización de producto con ID: {}", id);
-
+        log.info("Recibiendo solicitud para actualizar el producto con ID: {}", id);
         return productoService.actualizar(id, updateDTO)
-                .map(productoActualizado -> {
-                    log.info("Producto con ID: {} actualizado exitosamente", id);
-                    return ResponseEntity.ok(productoActualizado);
+                .map(actualizado -> {
+                    log.info("Producto con ID: {} actualizado exitosamente.", id);
+                    return ResponseEntity.ok(actualizado);
                 })
                 .orElseGet(() -> {
-                    log.warn("Actualización fallida: No se encontró el producto con ID: {}", id);
+                    log.warn("No se pudo actualizar. Producto con ID: {} no encontrado.", id);
                     return ResponseEntity.notFound().build();
                 });
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        log.info("Iniciando eliminación de producto con ID: {}", id);
-
+        log.info("Recibiendo solicitud para eliminar el producto con ID: {}", id);
         if (productoService.eliminar(id)) {
-            log.info("Producto con ID: {} eliminado exitosamente", id);
+            log.info("Producto con ID: {} eliminado exitosamente.", id);
             return ResponseEntity.noContent().build();
         }
-
-        log.warn("Eliminación fallida: No se encontró el producto con ID: {}", id);
+        log.warn("No se pudo eliminar. Producto con ID: {} no encontrado.", id);
         return ResponseEntity.notFound().build();
     }
 }

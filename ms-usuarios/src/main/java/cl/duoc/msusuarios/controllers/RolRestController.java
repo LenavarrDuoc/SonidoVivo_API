@@ -21,47 +21,59 @@ public class RolRestController {
 
     private final RolService rolService;
 
+    // Este endpoint debe ser consumido por el FrontEnd al cargar la lista de roles de usuario en "Pantalla Administrador".
     @GetMapping
     public ResponseEntity<List<RolResponseDTO>> listarTodos() {
-        log.info("Petición REST recibida para listar todos los roles");
-        return ResponseEntity.ok(rolService.obtenerTodos());
+        log.info("Recibiendo solicitud para listar todos los roles.");
+        List<RolResponseDTO> roles = rolService.obtenerTodos();
+        log.info("Se encontraron {} roles.", roles.size());
+        return ResponseEntity.ok(roles);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RolResponseDTO> obtenerPorId(@PathVariable Integer id) {
         log.info("Petición REST recibida para consultar rol con ID: {}", id);
         return rolService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
+                .map(rol -> {
+                    log.info("Rol con ID: {} encontrado exitosamente.", id);
+                    return ResponseEntity.ok(rol);
+                })
                 .orElseGet(() -> {
-                    log.warn("Consulta fallida: Rol con ID: {} no encontrado", id);
+                    log.warn("Rol con ID: {} no encontrado.", id);
                     return ResponseEntity.notFound().build();
                 });
     }
 
     @PostMapping
     public ResponseEntity<RolResponseDTO> crear(@Valid @RequestBody RolInputDTO inputDTO) {
-        log.info("Petición REST recibida para crear un nuevo rol");
+        log.info("Recibiendo solicitud para crear un nuevo rol: {}", inputDTO.getNombreRol());
         RolResponseDTO nuevoRol = rolService.guardar(inputDTO);
+        log.info("Rol creado exitosamente con ID: {}", nuevoRol.getIdRol());
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoRol);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<RolResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody RolUpdateDTO updateDTO) {
-        log.info("Petición REST recibida para actualizar rol con ID: {}", id);
+        log.info("Recibiendo solicitud para actualizar el rol con ID: {}", id);
         return rolService.actualizar(id, updateDTO)
-                .map(ResponseEntity::ok)
+                .map(actualizado -> {
+                    log.info("Rol con ID: {} actualizado exitosamente.", id);
+                    return ResponseEntity.ok(actualizado);
+                })
                 .orElseGet(() -> {
-                    log.warn("Actualización fallida: Rol con ID: {} no encontrado", id);
+                    log.warn("No se pudo actualizar. Rol con ID: {} no encontrado.", id);
                     return ResponseEntity.notFound().build();
                 });
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        log.info("Petición REST recibida para eliminar rol con ID: {}", id);
+        log.info("Recibiendo solicitud para eliminar el rol con ID: {}", id);
         if (rolService.eliminar(id)) {
+            log.info("Rol con ID: {} eliminado exitosamente.", id);
             return ResponseEntity.noContent().build();
         }
+        log.warn("No se pudo eliminar. Rol con ID: {} no encontrado.", id);
         return ResponseEntity.notFound().build();
     }
 }

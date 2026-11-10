@@ -23,17 +23,22 @@ public class CategoriaProductoRestController {
 
     @GetMapping
     public ResponseEntity<List<CategoriaProductoResponseDTO>> listarTodos() {
-        log.info("Petición recibida para listar todas las categorías");
-        return ResponseEntity.ok(categoriaProductoService.obtenerTodos());
+        log.info("Recibiendo solicitud para listar todas las categorías de productos.");
+        List<CategoriaProductoResponseDTO> categorias = categoriaProductoService.obtenerTodos();
+        log.info("Se encontraron {} categorías de productos.", categorias.size());
+        return ResponseEntity.ok(categorias);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<CategoriaProductoResponseDTO> obtenerPorId(@PathVariable Integer id) {
         log.info("Petición recibida para consultar categoría con ID: {}", id);
         return categoriaProductoService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
+                .map(categoria -> {
+                    log.info("Categoría de producto con ID: {} encontrada exitosamente.", id);
+                    return ResponseEntity.ok(categoria);
+                })
                 .orElseGet(() -> {
-                    log.warn("Categoría con ID: {} no encontrada", id);
+                    log.warn("Categoría de producto con ID: {} no encontrada.", id);
                     return ResponseEntity.notFound().build();
                 });
     }
@@ -42,26 +47,32 @@ public class CategoriaProductoRestController {
     public ResponseEntity<CategoriaProductoResponseDTO> crear(@Valid @RequestBody CategoriaProductoInputDTO inputDTO) {
         log.info("Petición recibida para crear una nueva categoría");
         CategoriaProductoResponseDTO nuevaCategoria = categoriaProductoService.guardar(inputDTO);
+        log.info("Categoría de producto creada exitosamente con ID: {}", nuevaCategoria.getIdCategoriaProd());
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevaCategoria);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<CategoriaProductoResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody CategoriaProductoUpdateDTO updateDTO) {
-        log.info("Petición recibida para actualizar categoría con ID: {}", id);
+        log.info("Recibiendo solicitud para actualizar la categoría de producto con ID: {}", id);
         return categoriaProductoService.actualizar(id, updateDTO)
-                .map(ResponseEntity::ok)
+                .map(actualizada -> {
+                    log.info("Categoría de producto con ID: {} actualizada exitosamente.", id);
+                    return ResponseEntity.ok(actualizada);
+                })
                 .orElseGet(() -> {
-                    log.warn("Actualización fallida: Categoría con ID: {} no encontrada", id);
+                    log.warn("No se pudo actualizar. Categoría de producto con ID: {} no encontrada.", id);
                     return ResponseEntity.notFound().build();
                 });
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        log.info("Petición recibida para eliminar categoría con ID: {}", id);
+        log.info("Recibiendo solicitud para eliminar la categoría de producto con ID: {}", id);
         if (categoriaProductoService.eliminar(id)) {
+            log.info("Categoría de producto con ID: {} eliminada exitosamente.", id);
             return ResponseEntity.noContent().build();
         }
+        log.warn("No se pudo eliminar. Categoría de producto con ID: {} no encontrada.", id);
         return ResponseEntity.notFound().build();
     }
 }
