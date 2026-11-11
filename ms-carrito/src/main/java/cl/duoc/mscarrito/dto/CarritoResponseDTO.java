@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @JsonPropertyOrder({"idCarrito", "idUsuario", "fechaActualizacion", "totalItems", "subtotal", "iva", "total", "usuarioInfo", "items"})
-public class CarritoDTO {
+public class CarritoResponseDTO {
     private Integer idCarrito;
     private Integer idUsuario;
     private String fechaActualizacion;
@@ -21,6 +21,6 @@ public class CarritoDTO {
     private Integer subtotal;
     private Integer iva;
     private Integer total;
-    private UsuarioDTO usuarioInfo;
-    private List<CarritoDetalleDTO> items;
+    private UsuarioResponseDTO usuarioInfo;
+    private List<CarritoDetalleResponseDTO> items;
 }
