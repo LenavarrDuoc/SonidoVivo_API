@@ -112,16 +112,8 @@ public class UsuarioRestController {
 
     }
 
+
     //Méto.do verificado.
-    @PostMapping("/check-email")
-    public ResponseEntity<Boolean> verificarCorreo(@Valid @RequestBody ValidacionCorreoDTO dto) {
-        log.info("Recibida petición para verificar un correo de usuario");
-        return ResponseEntity.ok(usuarioService.existsByCorreo(dto.correo()));
-        //Se recibe correo por body a través de un JSON y se recibe con un DTO para no exponer datos sensibles en query URL ni en logs.
-
-    }
-
-    //Método verificado.
     @Operation(
             summary = "Verificar disponibilidad de correo electrónico",
             description = "Verifica si una dirección de correo electrónico ya se encuentra registrada en el sistema."
