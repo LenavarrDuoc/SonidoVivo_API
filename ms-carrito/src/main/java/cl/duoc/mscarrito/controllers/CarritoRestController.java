@@ -1,8 +1,8 @@
 package cl.duoc.mscarrito.controllers;
 
-import cl.duoc.mscarrito.dto.CarritoDTO;
-import cl.duoc.mscarrito.models.Carrito;
-import cl.duoc.mscarrito.models.CarritoDetalle;
+import cl.duoc.mscarrito.dto.CarritoDetalleInputDTO;
+import cl.duoc.mscarrito.dto.CarritoInputDTO;
+import cl.duoc.mscarrito.dto.CarritoResponseDTO;
 import cl.duoc.mscarrito.services.CarritoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Slf4j //Anotación para logs. Lombok automatiza la importación de logs y su instanciación.
+@Slf4j // Anotación para logs. Lombok automatiza la importación de logs y su instanciación.
 @RestController
 @RequestMapping("/api/v1/carritos")
 @RequiredArgsConstructor
@@ -22,15 +22,15 @@ public class CarritoRestController {
     private final CarritoService carritoService;
 
     @GetMapping
-    public ResponseEntity<List<CarritoDTO>> listarTodos() {
+    public ResponseEntity<List<CarritoResponseDTO>> listarTodos() {
         log.info("Recibiendo solicitud para listar todos los carritos.");
         return ResponseEntity.ok(carritoService.obtenerTodosDTO());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CarritoDTO> obtenerPorId(@PathVariable Integer id) {
+    public ResponseEntity<CarritoResponseDTO> obtenerPorId(@PathVariable Integer id) {
         log.info("Recibiendo solicitud para obtener el carrito con ID: {}", id);
-        CarritoDTO dto = carritoService.obtenerPorIdDTO(id);
+        CarritoResponseDTO dto = carritoService.obtenerPorIdDTO(id);
         if (dto == null) {
             log.info("Carrito con ID: {} no encontrado.", id);
             return ResponseEntity.notFound().build();
@@ -39,9 +39,9 @@ public class CarritoRestController {
     }
 
     @GetMapping("/by-usuario/{idUsuario}")
-    public ResponseEntity<CarritoDTO> obtenerPorIdUsuario(@PathVariable Integer idUsuario) {
+    public ResponseEntity<CarritoResponseDTO> obtenerPorIdUsuario(@PathVariable Integer idUsuario) {
         log.info("Recibiendo solicitud para obtener el carrito del usuario con ID: {}", idUsuario);
-        CarritoDTO dto = carritoService.obtenerPorIdUsuarioDTO(idUsuario);
+        CarritoResponseDTO dto = carritoService.obtenerPorIdUsuarioDTO(idUsuario);
         if (dto == null) {
             log.info("Carrito para el usuario con ID: {} no encontrado.", idUsuario);
             return ResponseEntity.notFound().build();
@@ -49,40 +49,28 @@ public class CarritoRestController {
         return ResponseEntity.ok(dto);
     }
 
-    @PostMapping//Devuelve DTO en vez de entidad directa.
-    public ResponseEntity<CarritoDTO> crear(@Valid @RequestBody Carrito carrito) {
-        log.info("Recibiendo solicitud para crear un nuevo carrito para el usuario ID: {}", carrito.getIdUsuario());
-        Carrito nuevoCarrito = carritoService.guardar(carrito);
+    @PostMapping // Devuelve DTO en vez de entidad directa
+    public ResponseEntity<CarritoResponseDTO> crear(@Valid @RequestBody CarritoInputDTO inputDTO) {
+        log.info("Recibiendo solicitud para crear un nuevo carrito para el usuario ID: {}", inputDTO.getIdUsuario());
+        CarritoResponseDTO nuevoCarrito = carritoService.guardar(inputDTO);
         log.info("Carrito creado exitosamente con ID: {}", nuevoCarrito.getIdCarrito());
-        return ResponseEntity.status(HttpStatus.CREATED).body(carritoService.obtenerPorIdDTO(nuevoCarrito.getIdCarrito()));
+        return ResponseEntity.status(HttpStatus.OK).body(nuevoCarrito); //devuelve siempre un 200 ya que crea o devuelve un carrito ya existente. Carrito siempre listo.
     }
 
-    // NUEVO: Endpoint granular para agregar un producto al carrito
+    // Endpoint granular para agregar un producto al carrito
     @PostMapping("/{idCarrito}/items")
-    public ResponseEntity<CarritoDTO> agregarItem(@PathVariable Integer idCarrito, @Valid @RequestBody CarritoDetalle detalle) {
-        log.info("Recibiendo solicitud para agregar el producto ID: {} al carrito ID: {}", detalle.getIdProducto(), idCarrito);
-        carritoService.agregarItem(idCarrito, detalle);
-        log.info("Producto ID: {} agregado exitosamente al carrito ID: {}", detalle.getIdProducto(), idCarrito);
+    public ResponseEntity<CarritoResponseDTO> agregarItem(
+            @PathVariable Integer idCarrito,
+            @Valid @RequestBody CarritoDetalleInputDTO itemDTO) {
+        log.info("Recibiendo solicitud para agregar el producto ID: {} al carrito ID: {}", itemDTO.getIdProducto(), idCarrito);
+        carritoService.agregarItem(idCarrito, itemDTO);
+        log.info("Producto ID: {} agregado exitosamente al carrito ID: {}", itemDTO.getIdProducto(), idCarrito);
         return ResponseEntity.ok(carritoService.obtenerPorIdDTO(idCarrito));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Carrito> actualizar(@PathVariable Integer id, @Valid @RequestBody Carrito carrito) {
-        log.info("Recibiendo solicitud para actualizar el carrito con ID: {}", id);
-        return carritoService.actualizar(id, carrito)
-                .map(actualizado -> {
-                    log.info("Carrito con ID: {} actualizado exitosamente.", id);
-                    return ResponseEntity.ok(actualizado);
-                })
-                .orElseGet(() -> {
-                    log.info("No se pudo actualizar. Carrito con ID: {} no encontrado.", id);
-                    return ResponseEntity.notFound().build();
-                });
-    }
-
-    // NUEVO: Endpoint granular para modificar cantidad
+    // Endpoint granular para modificar cantidad
     @PutMapping("/{idCarrito}/items/{idProducto}")
-    public ResponseEntity<CarritoDTO> actualizarCantidad(
+    public ResponseEntity<CarritoResponseDTO> actualizarCantidad(
             @PathVariable Integer idCarrito,
             @PathVariable Integer idProducto,
             @RequestParam Integer cantidad) {
@@ -103,9 +91,9 @@ public class CarritoRestController {
         return ResponseEntity.notFound().build();
     }
 
-    // NUEVO: Endpoint granular para eliminar un ítem específico
+    // Endpoint granular para eliminar un ítem específico
     @DeleteMapping("/{idCarrito}/items/{idProducto}")
-    public ResponseEntity<CarritoDTO> eliminarItem(
+    public ResponseEntity<CarritoResponseDTO> eliminarItem(
             @PathVariable Integer idCarrito,
             @PathVariable Integer idProducto) {
         log.info("Recibiendo solicitud para eliminar el producto ID: {} del carrito ID: {}", idProducto, idCarrito);

@@ -1,13 +1,15 @@
 package cl.duoc.mscarrito.clients;
 
-import cl.duoc.mscarrito.dto.UsuarioDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(name = "ms-usuarios", url = "${application.clients.usuarios-url:http://localhost:8080}")
+import cl.duoc.mscarrito.dto.UsuarioResponseDTO;
+
+// SOLUCIÓN: Cambiar localhost por ms-usuarios
+@FeignClient(name = "ms-usuarios", url = "${application.clients.usuarios-url:http://ms-usuarios:8080}")
 public interface UsuarioClient {
 
     @GetMapping("/api/v1/usuarios/{id}")
-    UsuarioDTO obtenerPorId(@PathVariable("id") Integer id);
+    UsuarioResponseDTO obtenerPorId(@PathVariable("id") Integer id);
 }
