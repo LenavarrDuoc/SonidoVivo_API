@@ -13,9 +13,12 @@ import lombok.*;
         "idCategoriaProd",
         "nombreCategoriaProd"
 })
-@Schema(name = "CategoriaProductoResponseDTO", description = "Respuesta con los datos de la categoría")
+@Schema(name = "CategoriaProductoResponseDTO", description = "Respuesta con los datos de la categoría de producto")
 public class CategoriaProductoResponseDTO {
 
+    @Schema(description = "Identificador único de la categoría de producto", example = "1")
     private Integer idCategoriaProd;
+
+    @Schema(description = "Nombre descriptivo de la categoría de producto", example = "Instrumentos de Cuerda")
     private String nombreCategoriaProd;
 }

@@ -15,5 +15,6 @@ public class EstiloMusicalUpdateDTO {
 
     @NotBlank(message = "El nombre del estilo es obligatorio")
     @Size(min = 3, max = 50, message = "El nombre del estilo debe tener entre 3 y 50 caracteres")
+    @Schema(description = "Nuevo nombre del estilo musical", example = "Jazz Fusión")
     private String nombreEstilo;
 }

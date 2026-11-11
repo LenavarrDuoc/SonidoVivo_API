@@ -15,5 +15,6 @@ public class RolUpdateDTO {
 
     @NotBlank(message = "El nombre del rol es obligatorio")
     @Size(min = 3, max = 30, message = "El nombre del rol debe tener entre 3 y 30 caracteres")
+    @Schema(description = "Nuevo nombre descriptivo del rol", example = "ROLE_SUPERVISOR")
     private String nombreRol;
 }

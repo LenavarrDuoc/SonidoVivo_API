@@ -4,6 +4,14 @@ import cl.duoc.msproductos.dto.ProductoInputDTO;
 import cl.duoc.msproductos.dto.ProductoResponseDTO;
 import cl.duoc.msproductos.dto.ProductoUpdateDTO;
 import cl.duoc.msproductos.services.ProductoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,10 +25,26 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/productos")
 @RequiredArgsConstructor
+@Tag(name = "Productos", description = "Endpoints para la gestión del catálogo de productos e inventario")
 public class ProductoRestController {
 
     private final ProductoService productoService;
 
+    @Operation(
+            summary = "Listar todos los productos",
+            description = "Retorna el catálogo completo de productos registrados en el sistema, incluyendo sus características y categoría asociada."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Lista completa de productos obtenida exitosamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = ProductoResponseDTO.class))
+                    )
+            ),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @GetMapping
     public ResponseEntity<List<ProductoResponseDTO>> listarTodos() {
         log.info("Procesando solicitud para listar todos los productos");
@@ -29,6 +53,21 @@ public class ProductoRestController {
         return ResponseEntity.ok(productos);
     }
 
+    @Operation(
+            summary = "Listar productos activos",
+            description = "Retorna únicamente los productos que se encuentran habilitados y disponibles para la venta en el catálogo."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Lista de productos activos obtenida exitosamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = ProductoResponseDTO.class))
+                    )
+            ),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @GetMapping("/activos")
     public ResponseEntity<List<ProductoResponseDTO>> listarActivos() {
         log.info("Procesando solicitud para listar productos activos");
@@ -37,8 +76,26 @@ public class ProductoRestController {
         return ResponseEntity.ok(productosActivos);
     }
 
+    @Operation(
+            summary = "Obtener producto por ID",
+            description = "Retorna la información detallada de un producto específico mediante su identificador único."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Producto encontrado exitosamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ProductoResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado con el ID proporcionado", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @GetMapping("/{id}")
-    public ResponseEntity<ProductoResponseDTO> obtenerPorId(@PathVariable Integer id) {
+    public ResponseEntity<ProductoResponseDTO> obtenerPorId(
+            @Parameter(description = "Identificador único (ID) del producto", required = true, example = "1")
+            @PathVariable Integer id) {
         log.info("Recibiendo solicitud para obtener el producto con ID: {}", id);
         ProductoResponseDTO productoResponseDTO = productoService.obtenerPorId(id);
         if (productoResponseDTO == null) {
@@ -49,8 +106,30 @@ public class ProductoRestController {
         return ResponseEntity.ok(productoResponseDTO);
     }
 
+    @Operation(
+            summary = "Crear un nuevo producto",
+            description = "Registra un nuevo producto en el catálogo con sus especificaciones técnicas, precio, stock y categoría asociada."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Producto creado exitosamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ProductoResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o campos obligatorios faltantes", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @PostMapping
-    public ResponseEntity<ProductoResponseDTO> crear(@Valid @RequestBody ProductoInputDTO inputDTO) {
+    public ResponseEntity<ProductoResponseDTO> crear(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Datos para el registro del nuevo producto",
+                    required = true,
+                    content = @Content(schema = @Schema(implementation = ProductoInputDTO.class))
+            )
+            @Valid @RequestBody ProductoInputDTO inputDTO) {
         // Registramos solo metadatos inofensivos (como la categoría) para trazabilidad, nunca nombres, descripciones o datos sensibles.
         log.info("Recibiendo solicitud para crear un nuevo producto: {}", inputDTO.getNombre());
 
@@ -60,8 +139,33 @@ public class ProductoRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoProducto);
     }
 
+    @Operation(
+            summary = "Actualizar un producto existente",
+            description = "Actualiza la información, características, precio, stock o disponibilidad de un producto existente identificado por su ID."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Producto actualizado exitosamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ProductoResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "400", description = "Datos de actualización inválidos", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado con el ID especificado", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @PutMapping("/{id}")
-    public ResponseEntity<ProductoResponseDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody ProductoUpdateDTO updateDTO) {
+    public ResponseEntity<ProductoResponseDTO> actualizar(
+            @Parameter(description = "Identificador único (ID) del producto a actualizar", required = true, example = "1")
+            @PathVariable Integer id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Nuevos datos del producto a actualizar",
+                    required = true,
+                    content = @Content(schema = @Schema(implementation = ProductoUpdateDTO.class))
+            )
+            @Valid @RequestBody ProductoUpdateDTO updateDTO) {
         log.info("Recibiendo solicitud para actualizar el producto con ID: {}", id);
         return productoService.actualizar(id, updateDTO)
                 .map(actualizado -> {
@@ -74,8 +178,19 @@ public class ProductoRestController {
                 });
     }
 
+    @Operation(
+            summary = "Eliminar un producto",
+            description = "Elimina permanentemente un producto del catálogo del sistema mediante su ID."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Producto eliminado exitosamente"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado con el ID especificado", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
+    public ResponseEntity<Void> eliminar(
+            @Parameter(description = "Identificador único (ID) del producto a eliminar", required = true, example = "1")
+            @PathVariable Integer id) {
         log.info("Recibiendo solicitud para eliminar el producto con ID: {}", id);
         if (productoService.eliminar(id)) {
             log.info("Producto con ID: {} eliminado exitosamente.", id);
