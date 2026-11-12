@@ -6,6 +6,7 @@ WORKDIR /app
 
 # Copiamos el POM padre y los fuentes de todos los módulos
 COPY pom.xml .
+COPY settings.xml .
 COPY ms-usuarios/ ms-usuarios/
 COPY ms-productos/ ms-productos/
 COPY ms-carrito/ ms-carrito/
@@ -14,9 +15,15 @@ COPY ms-ventas/ ms-ventas/
 # Argumento para saber qué módulo estamos construyendo
 ARG MODULE_NAME
 
-# Compilamos SOLO el módulo específico y sus dependencias locales (-am)
-RUN mvn clean package -pl ${MODULE_NAME} -am -DskipTests
+#COMENTAR UNA OPCIÓN O LA OTRA:
+# A) Compilamos SOLO el módulo específico y sus dependencias locales (-am)
+#RUN mvn clean package -pl ${MODULE_NAME} -am -DskipTests
 
+# B) Compilamos SOLO el módulo específico compartiendo la caché de Maven y limitando hilos
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn clean package -s settings.xml -pl ${MODULE_NAME} -am -DskipTests \
+    -Dmaven.artifact.threads=1 \
+    -Dmaven.wagon.http.retryHandler.count=3
 # ==========================================
 # STAGE 2: Runner (Imagen final súper ligera)
 # ==========================================

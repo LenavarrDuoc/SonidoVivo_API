@@ -189,7 +189,8 @@ public class CarritoService {
                     itemDTO.getIdProducto(), idCarrito, producto.getPrecio());
         }
 
-        carrito.setFechaActualizacion(LocalDateTime.now());
+//        carrito.setFechaActualizacion(LocalDateTime.now());
+        carritoRepository.refrescarFechaActualizacion(idCarrito);
         carritoRepository.save(carrito);
     }
 
