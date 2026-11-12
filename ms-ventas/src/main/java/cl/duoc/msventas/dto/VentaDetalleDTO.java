@@ -17,5 +17,5 @@ public class VentaDetalleDTO {
     private Integer subtotalLinea;
 
     // Información enriquecida obtenida desde ms-productos
-    private ProductoDTO productoInfo;
+    private ProductoResponseDTO productoInfo;
 }

@@ -13,4 +13,6 @@ public interface CarritoRepository extends JpaRepository<Carrito, Integer> {
 
     //Borra carritos a las 3:00 a.m. local.
     void deleteByFechaActualizacionBefore(LocalDateTime limite);
+
+    Optional<Carrito> findByUsuarioId(Integer idUsuario);
 }

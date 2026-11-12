@@ -254,4 +254,31 @@ public class CarritoService {
         detalleRepository.delete(item);
         log.info("Producto ID: {} eliminado exitosamente del carrito ID: {}", idProducto, idCarrito);
     }
+
+    /**
+     * Vacía un carrito de usuario. Consumido por ms-ventas luego de concretar una compra exitosa.
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void vaciarCarritoPorUsuario(Integer idUsuario) {
+        log.info("Iniciando proceso para vaciar el carrito del usuario ID: {}", idUsuario);
+
+        // Usamos findByIdUsuario que es el método que ya tienes en tu repositorio
+        Optional<Carrito> carritoOpt = carritoRepository.findByIdUsuario(idUsuario);
+
+        if (carritoOpt.isPresent()) {
+            Carrito carrito = carritoOpt.get();
+
+            log.info("Carrito ID: {} encontrado con {} detalles. Procediendo a vaciarlo.",
+                    carrito.getIdCarrito(), carrito.getDetalles().size());
+
+            // Limpiamos la colección. Gracias a orphanRemoval=true, Hibernate ejecutará los DELETE automáticamente.
+            carrito.getDetalles().clear();
+
+            carritoRepository.save(carrito);
+
+            log.info("El carrito del usuario ID: {} fue vaciado exitosamente.", idUsuario);
+        } else {
+            log.warn("No se encontró ningún carrito para el usuario ID: {}. No se requirió acción.", idUsuario);
+        }
+    }
 }

@@ -2,6 +2,7 @@ package cl.duoc.msproductos.controllers;
 
 import cl.duoc.msproductos.dto.ProductoInputDTO;
 import cl.duoc.msproductos.dto.ProductoResponseDTO;
+import cl.duoc.msproductos.dto.ProductoStockUpdateDTO;
 import cl.duoc.msproductos.dto.ProductoUpdateDTO;
 import cl.duoc.msproductos.services.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -177,6 +178,55 @@ public class ProductoRestController {
                     return ResponseEntity.notFound().build();
                 });
     }
+
+
+    //Nuevo endpoint para solo consumir al modificar stock de productos (disminuir o aumentar) tanto para ms-ventas como administrador desde panel de administración.
+    @Operation(
+            summary = "Ajustar stock de un producto",
+            description = "Aumenta o disminuye el inventario actual de un producto mediante un valor de ajuste (positivo o negativo)."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Stock del producto actualizado exitosamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ProductoResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "400", description = "Datos de ajuste inválidos o stock resultante negativo", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado con el ID especificado", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
+    @PatchMapping("/{id}/stock")
+    public ResponseEntity<ProductoResponseDTO> ajustarStock(
+            @Parameter(description = "Identificador único (ID) del producto a ajustar", required = true, example = "1")
+            @PathVariable Integer id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Valor a sumar o restar del stock actual",
+                    required = true,
+                    content = @Content(schema = @Schema(implementation = ProductoStockUpdateDTO.class))
+            )
+            @Valid @RequestBody ProductoStockUpdateDTO ajusteDTO) {
+
+        log.info("Recibiendo solicitud PATCH para ajustar stock del producto ID: {}. Cantidad de ajuste: {}", id, ajusteDTO.getCantidadAjuste());
+
+        try {
+            return productoService.ajustarStock(id, ajusteDTO.getCantidadAjuste())
+                    .map(actualizado -> {
+                        log.info("Stock del producto ID: {} modificado exitosamente por endpoint PATCH.", id);
+                        return ResponseEntity.ok(actualizado);
+                    })
+                    .orElseGet(() -> {
+                        log.warn("No se pudo ajustar stock por endpoint PATCH. Producto ID: {} no encontrado.", id);
+                        return ResponseEntity.notFound().build();
+                    });
+        } catch (IllegalArgumentException e) {
+            log.warn("Operación de ajuste de stock rechazada para producto ID: {}. Motivo: {}", id, e.getMessage());
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
 
     @Operation(
             summary = "Eliminar un producto",

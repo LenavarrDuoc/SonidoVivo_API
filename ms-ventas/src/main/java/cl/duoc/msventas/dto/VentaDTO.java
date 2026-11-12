@@ -24,7 +24,7 @@ public class VentaDTO {
     private String fechaVenta;
 
     // Información enriquecida obtenida desde ms-usuarios
-    private UsuarioDTO usuarioInfo;
+    private UsuarioResponseDTO usuarioInfo;
 
     // Lista de detalles de la venta
     private List<VentaDetalleDTO> items;

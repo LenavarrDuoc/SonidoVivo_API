@@ -255,4 +255,22 @@ public class CarritoRestController {
         log.info("Producto ID: {} eliminado exitosamente del carrito ID: {}", idProducto, idCarrito);
         return ResponseEntity.ok(carritoService.obtenerPorIdDTO(idCarrito));
     }
+
+    @Operation(
+            summary = "Vaciar carrito por usuario",
+            description = "Elimina todos los productos del carrito de un usuario específico manteniendo la cabecera del carrito. Ideal para limpieza post-compra."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Carrito vaciado exitosamente"),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
+    @DeleteMapping("/usuario/{idUsuario}/vaciar")
+    public ResponseEntity<Void> vaciarCarrito(
+            @Parameter(description = "ID del usuario dueño del carrito", required = true, example = "1")
+            @PathVariable Integer idUsuario) {
+
+        log.info("Recibiendo solicitud para vaciar el carrito del usuario ID: {}", idUsuario);
+        carritoService.vaciarCarritoPorUsuario(idUsuario);
+        return ResponseEntity.noContent().build();
+    }
 }
