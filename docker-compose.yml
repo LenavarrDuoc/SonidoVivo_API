@@ -49,6 +49,22 @@ services:
       - "traefik.http.services.swagger.loadbalancer.server.port=8080"
 
   # -------------------------------------
+  # FRONTEND (React + Vite desde GitHub)
+  # -------------------------------------
+  frontend:
+    build:
+      context: https://github.com/LenavarrDuoc/EV1_DFS2.git#main:Tienda_SonidoVivo_React
+    container_name: sonidovivo-frontend
+    restart: on-failure
+    networks:
+      - sonidovivo-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
+      - "traefik.http.services.frontend.loadbalancer.server.port=5173"
+
+  # -------------------------------------
   # MICROSERVICIOS
   # -------------------------------------
   ms-usuarios:
