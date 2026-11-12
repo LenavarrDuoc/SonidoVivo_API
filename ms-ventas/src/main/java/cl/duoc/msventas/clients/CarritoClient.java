@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 @FeignClient(name = "ms-carrito", url = "${application.clients.carrito-url:http://ms-carrito:8080}")
 public interface CarritoClient {
 
-    @GetMapping("/api/v1/carritos/usuario/{idUsuario}")
-    CarritoResponseDTO obtenerCarritoPorUsuario(@PathVariable("idUsuario") Integer idUsuario);
+    @GetMapping("/api/v1/carritos/by-usuario/{idUsuario}")
+    CarritoResponseDTO obtenerPorIdUsuario(@PathVariable("idUsuario") Integer idUsuario);
 
     @DeleteMapping("/api/v1/carritos/usuario/{idUsuario}/vaciar")
     void vaciarCarrito(@PathVariable("idUsuario") Integer idUsuario);

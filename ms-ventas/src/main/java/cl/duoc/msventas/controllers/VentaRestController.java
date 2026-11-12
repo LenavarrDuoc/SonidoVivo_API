@@ -27,13 +27,13 @@ public class VentaRestController {
         return ResponseEntity.ok(ventaService.obtenerTodosDTO());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<VentaResponseDTO> obtenerPorId(@PathVariable Integer id) {
-        log.info("Recibiendo solicitud para obtener la venta con ID: {}", id);
-        return ventaService.obtenerPorIdDTO(id)
+    @GetMapping("/{idVenta}")
+    public ResponseEntity<VentaResponseDTO> obtenerPorId(@PathVariable Integer idVenta) {
+        log.info("Recibiendo solicitud para obtener la venta con ID: {}", idVenta);
+        return ventaService.obtenerPorIdDTO(idVenta)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> {
-                    log.warn("Venta con ID: {} no encontrada.", id);
+                    log.warn("Venta con ID: {} no encontrada.", idVenta);
                     return ResponseEntity.notFound().build();
                 });
     }
@@ -65,25 +65,25 @@ public class VentaRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevaVenta);
     }
 
-    @PatchMapping("/{id}/estado")
+    @PatchMapping("/{idVenta}/estado")
     public ResponseEntity<VentaResponseDTO> actualizarEstado(
-            @PathVariable Integer id,
+            @PathVariable Integer idVenta,
             @Valid @RequestBody VentaUpdateDTO updateDTO) {
-        log.info("Recibiendo solicitud PATCH para actualizar el estado de la venta ID: {} a '{}'", id, updateDTO.getEstadoEnvio());
+        log.info("Recibiendo solicitud PATCH para actualizar el estado de la venta ID: {} a '{}'", idVenta, updateDTO.getEstadoEnvio());
 
-        VentaResponseDTO ventaActualizada = ventaService.actualizarEstado(id, updateDTO);
-        log.info("Estado de la venta ID: {} actualizado exitosamente.", id);
+        VentaResponseDTO ventaActualizada = ventaService.actualizarEstado(idVenta, updateDTO);
+        log.info("Estado de la venta ID: {} actualizado exitosamente.", idVenta);
 
         return ResponseEntity.ok(ventaActualizada);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        if (ventaService.eliminar(id)) {
-            log.info("Venta ID: {} eliminada exitosamente", id);
+    @DeleteMapping("/{idVenta}")
+    public ResponseEntity<Void> eliminar(@PathVariable Integer idVenta) {
+        if (ventaService.eliminar(idVenta)) {
+            log.info("Venta ID: {} eliminada exitosamente", idVenta);
             return ResponseEntity.noContent().build();
         }
-        log.warn("Intento de eliminar Venta ID: {} fallido - No existe", id);
+        log.warn("Intento de eliminar Venta ID: {} fallido - No existe", idVenta);
         return ResponseEntity.notFound().build();
     }
 }

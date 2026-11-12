@@ -1,10 +1,7 @@
 package cl.duoc.msventas.models;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -50,6 +47,10 @@ public class Venta {
 
     @NotBlank(message = "El estado del envío es obligatorio")
     @Size(max = 30, message = "El estado no puede exceder 30 caracteres")
+    @Pattern(
+            regexp = "^(?i)(Registrado|En Proceso|Enviado|Entregado)$",
+            message = "Estado no válido. Los estados aceptados son: Registrado, En Proceso, Enviado, Entregado"
+    )
     @Column(name = "estado_envio", length = 30, nullable = false)
     private String estadoEnvio;
 

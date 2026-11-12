@@ -59,7 +59,7 @@ public class VentaService {
         log.info("Consultando ms-carrito para obtener los detalles de compra del usuario ID: {}", request.getIdUsuario());
         CarritoResponseDTO carrito;
         try {
-            carrito = carritoClient.obtenerCarritoPorUsuario(request.getIdUsuario());
+            carrito = carritoClient.obtenerPorIdUsuario(request.getIdUsuario());
         } catch (Exception e) {
             log.error("Fallo de comunicación al obtener el carrito del usuario {}.", request.getIdUsuario(), e);
             throw new IllegalStateException("No se pudo obtener la información del carrito.");
@@ -98,7 +98,7 @@ public class VentaService {
         Venta venta = new Venta();
         venta.setIdUsuario(request.getIdUsuario());
         venta.setCodigoSeguimiento("VTA-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-        venta.setEstadoEnvio("REGISTRADO");
+        venta.setEstadoEnvio("Registrado");
         venta.setFechaVenta(LocalDateTime.now());
 
         // Asignar totales calculados ya desde ms-carrito
@@ -136,14 +136,22 @@ public class VentaService {
         return ventaMapper.toDTO(ventaGuardada);
     }
 
-    // Nuevo método para actualizar estados logísticos
+    // Nuevo méto.do para actualizar estados logísticos
     @Transactional(rollbackFor = Exception.class)
     public VentaResponseDTO actualizarEstado(Integer id, VentaUpdateDTO updateDTO) {
         log.info("Actualizando estado de la venta ID: {} a '{}'", id, updateDTO.getEstadoEnvio());
         Venta venta = ventaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Venta no encontrada con ID: " + id));
 
-        venta.setEstadoEnvio(updateDTO.getEstadoEnvio());
+        String estadoNormalizado = switch (updateDTO.getEstadoEnvio().trim().toLowerCase()) {
+            case "registrado" -> "Registrado";
+            case "en proceso" -> "En Proceso";
+            case "enviado"    -> "Enviado";
+            case "entregado"  -> "Entregado";
+            default -> throw new IllegalStateException("Estado no válido: " + updateDTO.getEstadoEnvio());
+        };
+
+        venta.setEstadoEnvio(estadoNormalizado);
         Venta ventaActualizada = ventaRepository.save(venta);
 
         return ventaMapper.toDTO(ventaActualizada);
