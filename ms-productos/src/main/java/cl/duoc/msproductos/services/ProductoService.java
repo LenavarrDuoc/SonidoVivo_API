@@ -94,6 +94,29 @@ public class ProductoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public Optional<ProductoResponseDTO> ajustarStock(Integer id, Integer cantidadAjuste) {
+        log.info("Buscando producto ID: {} para ajustar su stock en la base de datos. Ajuste solicitado: {}", id, cantidadAjuste);
+
+        return productoRepository.findById(id).map(producto -> {
+            int nuevoStock = producto.getStock() + cantidadAjuste;
+
+            if (nuevoStock < 0) {
+                log.warn("Operación rechazada: Stock insuficiente para el producto ID: {}. Stock actual: {}, Ajuste solicitado: {}",
+                        id, producto.getStock(), cantidadAjuste);
+                throw new IllegalArgumentException("Stock insuficiente para el producto ID: " + id);
+            }
+
+            producto.setStock(nuevoStock);
+            Producto productoActualizado = productoRepository.save(producto);
+
+            log.info("Stock del producto ID: {} actualizado y guardado exitosamente en BD. Nuevo stock: {}",
+                    productoActualizado.getIdProducto(), productoActualizado.getStock());
+
+            return mapper.toResponseDTO(productoActualizado);
+        });
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public boolean eliminar(Integer id) {
         log.info("Verificando existencia del producto ID: {} para eliminación física", id);
 

@@ -168,7 +168,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.msventas.entrypoints=web"
       # Sintaxis de Traefik v3 usando ||
-      - "traefik.http.routers.msventas.rule=PathPrefix(`/api/v1/ventas`) || PathPrefix(`/api/v1/venta-detalles`)"
+      - "traefik.http.routers.msventas.rule=PathPrefix(`/api/v1/ventas`)"
       - "traefik.http.services.msventas.loadbalancer.server.port=8080"
     develop:
       watch:

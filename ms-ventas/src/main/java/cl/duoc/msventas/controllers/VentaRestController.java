@@ -1,8 +1,8 @@
 package cl.duoc.msventas.controllers;
 
-import cl.duoc.msventas.dto.CrearVentaRequestDTO;
-import cl.duoc.msventas.dto.VentaDTO;
-import cl.duoc.msventas.models.Venta;
+import cl.duoc.msventas.dto.VentaRequestDTO;
+import cl.duoc.msventas.dto.VentaResponseDTO;
+import cl.duoc.msventas.dto.VentaUpdateDTO;
 import cl.duoc.msventas.services.VentaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,54 +22,68 @@ public class VentaRestController {
     private final VentaService ventaService;
 
     @GetMapping
-    public ResponseEntity<List<VentaDTO>> listarTodos() {
+    public ResponseEntity<List<VentaResponseDTO>> listarTodos() {
         log.info("Recibiendo solicitud para listar todas las ventas.");
         return ResponseEntity.ok(ventaService.obtenerTodosDTO());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<VentaDTO> obtenerPorId(@PathVariable Integer id) {
-        log.info("Recibiendo solicitud para obtener la venta con ID: {}", id);
-        return ventaService.obtenerPorIdDTO(id)
+    @GetMapping("/{idVenta}")
+    public ResponseEntity<VentaResponseDTO> obtenerPorId(@PathVariable Integer idVenta) {
+        log.info("Recibiendo solicitud para obtener la venta con ID: {}", idVenta);
+        return ventaService.obtenerPorIdDTO(idVenta)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> {
-                    log.warn("Venta con ID: {} no encontrada.", id);
+                    log.warn("Venta con ID: {} no encontrada.", idVenta);
                     return ResponseEntity.notFound().build();
                 });
     }
 
     @GetMapping("/codigo/{codigoSeguimiento}")
-    public ResponseEntity<VentaDTO> obtenerPorCodigoSeguimiento(@PathVariable String codigoSeguimiento) {
+    public ResponseEntity<VentaResponseDTO> obtenerPorCodigoSeguimiento(@PathVariable String codigoSeguimiento) {
+        log.info("Recibiendo solicitud para obtener la venta con código de seguimiento: {}", codigoSeguimiento);
         return ventaService.obtenerPorCodigoSeguimientoDTO(codigoSeguimiento)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> {
+                    log.warn("Venta con código de seguimiento: {} no encontrada.", codigoSeguimiento);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     @GetMapping("/usuario/{idUsuario}")
-    public ResponseEntity<List<VentaDTO>> listarPorUsuario(@PathVariable Integer idUsuario) {
+    public ResponseEntity<List<VentaResponseDTO>> listarPorUsuario(@PathVariable Integer idUsuario) {
+        log.info("Recibiendo solicitud para listar las ventas del usuario ID: {}", idUsuario);
         return ResponseEntity.ok(ventaService.obtenerPorIdUsuarioDTO(idUsuario));
     }
 
     @PostMapping
-    public ResponseEntity<VentaDTO> crear(@Valid @RequestBody CrearVentaRequestDTO request) {
+    public ResponseEntity<VentaResponseDTO> crear(@Valid @RequestBody VentaRequestDTO request) {
         log.info("Recibiendo solicitud POST para crear una nueva venta (Usuario ID: {})", request.getIdUsuario());
 
-        // El servicio crea y guarda la entidad en BD con todos los cálculos automáticos
-        Venta nuevaVenta = ventaService.crearVenta(request);
+        VentaResponseDTO nuevaVenta = ventaService.crearVenta(request);
+        log.info("Venta creada exitosamente con ID: {} y código: {}", nuevaVenta.getIdVenta(), nuevaVenta.getCodigoSeguimiento());
 
-        // Volvemos a consultar la venta para devolverla formateada con los Mappers
-        return ventaService.obtenerPorIdDTO(nuevaVenta.getIdVenta())
-                .map(dto -> ResponseEntity.status(HttpStatus.CREATED).body(dto))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build());
+        return ResponseEntity.status(HttpStatus.CREATED).body(nuevaVenta);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        if (ventaService.eliminar(id)) {
-            log.info("Venta ID: {} eliminada exitosamente", id);
+    @PatchMapping("/{idVenta}/estado")
+    public ResponseEntity<VentaResponseDTO> actualizarEstado(
+            @PathVariable Integer idVenta,
+            @Valid @RequestBody VentaUpdateDTO updateDTO) {
+        log.info("Recibiendo solicitud PATCH para actualizar el estado de la venta ID: {} a '{}'", idVenta, updateDTO.getEstadoEnvio());
+
+        VentaResponseDTO ventaActualizada = ventaService.actualizarEstado(idVenta, updateDTO);
+        log.info("Estado de la venta ID: {} actualizado exitosamente.", idVenta);
+
+        return ResponseEntity.ok(ventaActualizada);
+    }
+
+    @DeleteMapping("/{idVenta}")
+    public ResponseEntity<Void> eliminar(@PathVariable Integer idVenta) {
+        if (ventaService.eliminar(idVenta)) {
+            log.info("Venta ID: {} eliminada exitosamente", idVenta);
             return ResponseEntity.noContent().build();
         }
-        log.warn("Intento de eliminar Venta ID: {} fallido - No existe", id);
+        log.warn("Intento de eliminar Venta ID: {} fallido - No existe", idVenta);
         return ResponseEntity.notFound().build();
     }
 }

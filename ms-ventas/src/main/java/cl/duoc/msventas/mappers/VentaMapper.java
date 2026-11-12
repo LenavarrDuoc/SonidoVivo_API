@@ -22,11 +22,11 @@ public class VentaMapper {
     private final ProductoClient productoClient;
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
-    public VentaDTO toDTO(Venta venta) {
-        log.info("Mapeando Venta ID: {} a DTO", venta.getIdVenta());
+    public VentaResponseDTO toDTO(Venta venta) {
+        log.info("Mapeando Venta ID: {} a VentaResponseDTO", venta.getIdVenta());
 
         // 1. Obtener info del usuario mediante Feign
-        UsuarioDTO usuarioInfo = null;
+        UsuarioResponseDTO usuarioInfo = null;
         try {
             usuarioInfo = usuarioClient.obtenerPorId(venta.getIdUsuario());
         } catch (Exception e) {
@@ -34,17 +34,17 @@ public class VentaMapper {
         }
 
         // 2. Mapear detalles e info de productos
-        List<VentaDetalleDTO> itemsDTO = new ArrayList<>();
+        List<VentaDetalleResponseDTO> itemsDTO = new ArrayList<>();
         if (venta.getDetalles() != null) {
             for (VentaDetalle detalle : venta.getDetalles()) {
-                ProductoDTO productoInfo = null;
+                ProductoResponseDTO productoInfo = null;
                 try {
                     productoInfo = productoClient.obtenerPorId(detalle.getIdProducto());
                 } catch (Exception e) {
                     log.error("Error al obtener información del producto ID: {} - {}", detalle.getIdProducto(), e.getMessage());
                 }
 
-                itemsDTO.add(VentaDetalleDTO.builder()
+                itemsDTO.add(VentaDetalleResponseDTO.builder()
                         .idDetalle(detalle.getIdDetalle())
                         .idProducto(detalle.getIdProducto())
                         .precioUnitario(detalle.getPrecioUnitario())
@@ -60,7 +60,7 @@ public class VentaMapper {
                 ? venta.getFechaVenta().format(FORMATTER)
                 : "Fecha no disponible";
 
-        return VentaDTO.builder()
+        return VentaResponseDTO.builder()
                 .idVenta(venta.getIdVenta())
                 .codigoSeguimiento(venta.getCodigoSeguimiento())
                 .idUsuario(venta.getIdUsuario())

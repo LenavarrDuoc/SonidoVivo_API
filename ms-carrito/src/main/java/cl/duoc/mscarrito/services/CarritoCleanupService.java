@@ -18,7 +18,7 @@ public class CarritoCleanupService {
 
     // No tenía idea de que existía en Spring una notación para programar ejecuciones.
     // Se ejecuta todos los días a las 3:00 a.m.
-    @Scheduled(cron = "0 0 3 * * ?")
+    @Scheduled(cron = "0 0 3 * * ?", zone = "America/Santiago")
     @Transactional
     public void limpiarCarritosAbandonados() {
         log.info("Iniciando limpieza de carritos abandonados...");
