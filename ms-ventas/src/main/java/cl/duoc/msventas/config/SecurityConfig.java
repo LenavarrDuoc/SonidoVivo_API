@@ -16,16 +16,6 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/api/v1/ventas/v3/api-docs"
-                        ).permitAll()
-                        .requestMatchers(
-                                "/api/v1/ventas/**",
-                                "/api/v1/venta-detalles/**"
-                        ).permitAll()
                         .anyRequest().permitAll()
                 );
         return http.build();

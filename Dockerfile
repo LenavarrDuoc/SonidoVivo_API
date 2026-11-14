@@ -11,6 +11,7 @@ COPY ms-usuarios/ ms-usuarios/
 COPY ms-productos/ ms-productos/
 COPY ms-carrito/ ms-carrito/
 COPY ms-ventas/ ms-ventas/
+COPY ms-auth/ ms-auth/
 
 # Argumento para saber qué módulo estamos construyendo
 ARG MODULE_NAME
