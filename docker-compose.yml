@@ -47,6 +47,7 @@ services:
       - "traefik.http.routers.swagger.entrypoints=web"
       - "traefik.http.routers.swagger.rule=PathPrefix(`/swagger-ui`)"
       - "traefik.http.services.swagger.loadbalancer.server.port=8080"
+      # Nota: Sin middleware, acceso 100% público
 
   # -------------------------------------
   # FRONTEND (React + Vite desde GitHub)
@@ -67,6 +68,44 @@ services:
   # -------------------------------------
   # MICROSERVICIOS
   # -------------------------------------
+  ms-auth:
+    build:
+      context: .
+      args:
+        MODULE_NAME: ms-auth
+    container_name: ms-auth
+    restart: on-failure
+    environment:
+      - SERVER_PORT=8080
+      - MS_USUARIOS_URL=http://ms-usuarios:8080
+      # Se inyecta desde el archivo .env ubicado en la raíz del proyecto
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
+    networks:
+      - sonidovivo-net
+    depends_on:
+      - ms-usuarios
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.msauth.entrypoints=web"
+      - "traefik.http.routers.msauth.rule=PathPrefix(`/api/v1/auth`)"
+      - "traefik.http.services.msauth.loadbalancer.server.port=8080"
+      # --- DEFINICIÓN DEL MIDDLEWARE FORWARDAUTH DE TRAEFIK ---
+      # 1. Indicamos a qué URL interna de ms-auth debe llamar Traefik para validar el token
+      - "traefik.http.middlewares.jwt-auth.forwardauth.address=http://ms-auth:8080/api/v1/auth/validate"
+      # 2. Permite que ms-auth confíe en los headers que envía Traefik
+      - "traefik.http.middlewares.jwt-auth.forwardauth.trustForwardHeader=true"
+      # 3. Headers que ms-auth devolverá a Traefik y que Traefik inyectará hacia los otros microservicios (ej. para saber quién compra)
+      - "traefik.http.middlewares.jwt-auth.forwardauth.authResponseHeaders=X-Usuario-Correo, X-Usuario-Rol"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./ms-auth/src/
+        - action: rebuild
+          path: ./pom.xml
+        - action: rebuild
+          path: ./ms-auth/pom.xml
+
   ms-usuarios:
     build:
       context: .
@@ -76,8 +115,8 @@ services:
     restart: on-failure
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_usuarios?useSSL=false&allowPublicKeyRetrieval=true
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SPRING_DATASOURCE_USERNAME=${DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - SERVER_PORT=8080
     networks:
       - sonidovivo-net
@@ -86,10 +125,22 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.msusuarios.entrypoints=web"
-      # Sintaxis de Traefik v3 usando ||
-      - "traefik.http.routers.msusuarios.rule=PathPrefix(`/api/v1/usuarios`) || PathPrefix(`/api/v1/roles`) || PathPrefix(`/api/v1/estilos-musicales`) || PathPrefix(`/api/v1/categorias-instrumentos`)"
       - "traefik.http.services.msusuarios.loadbalancer.server.port=8080"
+
+      # --- 1. ENRUTADOR PÚBLICO (Docs, Registro y Check Email) ---
+      # Se usa Priority 100 para que Traefik evalúe esto primero. Sin middleware.
+      - "traefik.http.routers.msusuarios-public.entrypoints=web"
+      - "traefik.http.routers.msusuarios-public.rule=(Path(`/api/v1/usuarios`) && Method(`POST`)) || Path(`/api/v1/usuarios/check-email`) || PathPrefix(`/api/v1/usuarios/v3/api-docs`)"
+      - "traefik.http.routers.msusuarios-public.priority=100"
+      - "traefik.http.routers.msusuarios-public.service=msusuarios"
+
+      # --- 2. ENRUTADOR PROTEGIDO (Listar, Eliminar, Actualizar, Roles, etc.) ---
+      # Se usa Priority 50 para el resto de rutas. Con middleware jwt-auth.
+      - "traefik.http.routers.msusuarios.entrypoints=web"
+      - "traefik.http.routers.msusuarios.rule=PathPrefix(`/api/v1/usuarios`) || PathPrefix(`/api/v1/roles`) || PathPrefix(`/api/v1/estilos-musicales`) || PathPrefix(`/api/v1/categorias-instrumentos`)"
+      - "traefik.http.routers.msusuarios.middlewares=jwt-auth"
+      - "traefik.http.routers.msusuarios.priority=50"
+      - "traefik.http.routers.msusuarios.service=msusuarios"
     develop:
       watch:
         - action: rebuild
@@ -108,8 +159,8 @@ services:
     restart: on-failure
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_productos?useSSL=false&allowPublicKeyRetrieval=true
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SPRING_DATASOURCE_USERNAME=${DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - SERVER_PORT=8080
     networks:
       - sonidovivo-net
@@ -118,10 +169,22 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.msproductos.entrypoints=web"
-      # Sintaxis de Traefik v3 usando ||
-      - "traefik.http.routers.msproductos.rule=PathPrefix(`/api/v1/productos`) || PathPrefix(`/api/v1/categorias-productos`)"
       - "traefik.http.services.msproductos.loadbalancer.server.port=8080"
+
+      # --- 1. ENRUTADOR PÚBLICO (Swagger y Catálogo Público) ---
+      # Libera docs y consultas GET de lectura (listar todos, activos, por ID y categorías) para el Home del Frontend. Sin middleware.
+      - "traefik.http.routers.msproductos-public.entrypoints=web"
+      - "traefik.http.routers.msproductos-public.rule=PathPrefix(`/api/v1/productos/v3/api-docs`) || (Method(`GET`) && (Path(`/api/v1/productos`) || Path(`/api/v1/productos/activos`) || PathPrefix(`/api/v1/productos/`) || PathPrefix(`/api/v1/categorias-productos`)))"
+      - "traefik.http.routers.msproductos-public.priority=100"
+      - "traefik.http.routers.msproductos-public.service=msproductos"
+
+      # --- 2. ENRUTADOR PROTEGIDO (Crear, Actualizar, Ajustar Stock, Eliminar) ---
+      # Todo POST, PUT, PATCH y DELETE caerá aquí (Priority 50) y exigirá token JWT
+      - "traefik.http.routers.msproductos.entrypoints=web"
+      - "traefik.http.routers.msproductos.rule=PathPrefix(`/api/v1/productos`) || PathPrefix(`/api/v1/categorias-productos`)"
+      - "traefik.http.routers.msproductos.middlewares=jwt-auth"
+      - "traefik.http.routers.msproductos.priority=50"
+      - "traefik.http.routers.msproductos.service=msproductos"
     develop:
       watch:
         - action: rebuild
@@ -140,8 +203,8 @@ services:
     restart: on-failure
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_carrito?useSSL=false&allowPublicKeyRetrieval=true
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SPRING_DATASOURCE_USERNAME=${DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - SERVER_PORT=8080
     networks:
       - sonidovivo-net
@@ -150,10 +213,20 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.mscarrito.entrypoints=web"
-      # Sintaxis de Traefik v3 usando ||
-      - "traefik.http.routers.mscarrito.rule=PathPrefix(`/api/v1/carritos`)"
       - "traefik.http.services.mscarrito.loadbalancer.server.port=8080"
+
+      # --- 1. ENRUTADOR PÚBLICO (Swagger) ---
+      - "traefik.http.routers.mscarrito-public.entrypoints=web"
+      - "traefik.http.routers.mscarrito-public.rule=PathPrefix(`/api/v1/carritos/v3/api-docs`)"
+      - "traefik.http.routers.mscarrito-public.priority=100"
+      - "traefik.http.routers.mscarrito-public.service=mscarrito"
+
+      # --- 2. ENRUTADOR PROTEGIDO (Endpoints del carrito) ---
+      - "traefik.http.routers.mscarrito.entrypoints=web"
+      - "traefik.http.routers.mscarrito.rule=PathPrefix(`/api/v1/carritos`)"
+      - "traefik.http.routers.mscarrito.middlewares=jwt-auth"
+      - "traefik.http.routers.mscarrito.priority=50"
+      - "traefik.http.routers.mscarrito.service=mscarrito"
     develop:
       watch:
         - action: rebuild
@@ -172,8 +245,8 @@ services:
     restart: on-failure
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_ventas?useSSL=false&allowPublicKeyRetrieval=true
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=Admin123!
+      - SPRING_DATASOURCE_USERNAME=${DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - SERVER_PORT=8080
     networks:
       - sonidovivo-net
@@ -182,10 +255,20 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.msventas.entrypoints=web"
-      # Sintaxis de Traefik v3 usando ||
-      - "traefik.http.routers.msventas.rule=PathPrefix(`/api/v1/ventas`)"
       - "traefik.http.services.msventas.loadbalancer.server.port=8080"
+
+      # --- 1. ENRUTADOR PÚBLICO (Swagger) ---
+      - "traefik.http.routers.msventas-public.entrypoints=web"
+      - "traefik.http.routers.msventas-public.rule=PathPrefix(`/api/v1/ventas/v3/api-docs`)"
+      - "traefik.http.routers.msventas-public.priority=100"
+      - "traefik.http.routers.msventas-public.service=msventas"
+
+      # --- 2. ENRUTADOR PROTEGIDO (Endpoints de ventas) ---
+      - "traefik.http.routers.msventas.entrypoints=web"
+      - "traefik.http.routers.msventas.rule=PathPrefix(`/api/v1/ventas`)"
+      - "traefik.http.routers.msventas.middlewares=jwt-auth"
+      - "traefik.http.routers.msventas.priority=50"
+      - "traefik.http.routers.msventas.service=msventas"
     develop:
       watch:
         - action: rebuild
@@ -204,7 +287,7 @@ services:
     restart: always
     command: --lower_case_table_names=1
     environment:
-      MYSQL_ROOT_PASSWORD: Admin123!
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
     ports:
       - "3306:3306"
     networks:
@@ -213,7 +296,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./docker-init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-pAdmin123!"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "${DB_USER}", "-p${DB_PASSWORD}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -226,8 +309,8 @@ services:
     environment:
       PMA_HOST: mysql
       PMA_PORT: 3306
-      PMA_USER: root
-      PMA_PASSWORD: Admin123!
+      PMA_USER: ${DB_USER}
+      PMA_PASSWORD: ${DB_PASSWORD}
     ports:
       - "8081:80"
     networks:

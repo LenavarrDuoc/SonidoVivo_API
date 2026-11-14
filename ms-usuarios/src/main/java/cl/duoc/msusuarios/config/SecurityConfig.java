@@ -13,34 +13,19 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    // 1. Conservas tu encriptador para usarlo en tus Servicios al crear usuario y hacer login
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // 2. Apagas la barrera de Spring Security delegando el trabajo a Traefik
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Permitir acceso libre a los endpoints de especificación OpenAPI y Swagger
-                        .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/api/v1/usuarios/v3/api-docs"
-                        ).permitAll()
-
-                        // 2. Rutas públicas del microservicio
-                        .requestMatchers(
-                                "/api/v1/usuarios/**",
-                                "/api/v1/roles/**",
-                                "/api/v1/estilos-musicales/**",
-                                "/api/v1/categorias-instrumentos/**"
-                        ).permitAll()
-
-                        // 3. Cualquier otra petición
-                        .anyRequest().permitAll() // Cambiar a .authenticated() en el futuro al implementar JWT
+                        .anyRequest().permitAll()
                 );
         return http.build();
     }

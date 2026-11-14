@@ -1,3 +1,4 @@
+// Cambiar el package name según corresponda
 package cl.duoc.msproductos.config;
 
 import org.springframework.context.annotation.Bean;
@@ -16,16 +17,6 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/api/v1/productos/v3/api-docs"
-                        ).permitAll()
-                        .requestMatchers(
-                                "/api/v1/productos/**",
-                                "/api/v1/categorias-productos/**"
-                        ).permitAll()
                         .anyRequest().permitAll()
                 );
         return http.build();

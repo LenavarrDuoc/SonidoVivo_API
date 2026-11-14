@@ -226,4 +226,17 @@ public class UsuarioRestController {
         log.warn("No se pudo eliminar. Usuario con ID {} no encontrado", id);
         return ResponseEntity.notFound().build();
     }
+// Antiguo intento de sistema de Login:
+/*    @PostMapping("/login")
+    @Operation(summary = "Autenticar usuario", description = "Valida las credenciales de correo y contraseña")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Autenticación exitosa"),
+            @ApiResponse(responseCode = "401", description = "Credenciales inválidas")
+    })
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO loginDto) {
+
+        return usuarioService.autenticarUsuario(loginDto)
+                .map(usuario -> ResponseEntity.ok().body(usuario))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+    }*/
 }

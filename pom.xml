@@ -40,7 +40,8 @@
         <module>ms-usuarios</module>
         <module>ms-productos</module>
         <module>ms-carrito</module>
-         <module>ms-ventas</module>
+        <module>ms-ventas</module>
+        <module>ms-auth</module>
     </modules>
 
     <!-- Dependencias comunes herederas para TODOS los microservicios -->
