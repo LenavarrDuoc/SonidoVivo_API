@@ -40,7 +40,7 @@ public class Producto {
     @Column(name = "stock", nullable = false)
     private Integer stock;
 
-    @Column(name = "imagen_uri", length = 255, nullable = false)
+    @Column(name = "imagen_uri", length = 255, nullable = true)
     private String imagenUri;
 
     @Column(name = "activo", nullable = false)

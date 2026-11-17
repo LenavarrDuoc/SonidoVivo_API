@@ -263,7 +263,7 @@ public class CarritoService {
     public void vaciarCarritoPorUsuario(Integer idUsuario) {
         log.info("Iniciando proceso para vaciar el carrito del usuario ID: {}", idUsuario);
 
-        // Usamos findByIdUsuario que es el método que ya tienes en tu repositorio
+        // Usamos findByIdUsuario que es el méto.do que ya tienes en tu repositorio
         Optional<Carrito> carritoOpt = carritoRepository.findByIdUsuario(idUsuario);
 
         if (carritoOpt.isPresent()) {

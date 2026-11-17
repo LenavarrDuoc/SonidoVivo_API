@@ -20,6 +20,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+// Imports para la recepción de archivos multimedia desde el FrontEnd (guardado de imágenes de productos):
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 @Slf4j
@@ -177,6 +181,49 @@ public class ProductoRestController {
                     log.warn("No se pudo actualizar. Producto con ID: {} no encontrado.", id);
                     return ResponseEntity.notFound().build();
                 });
+    }
+
+    // Nuevo endpoint dedicado para recibir y, luego, subir o reemplazar la imagen de un producto en MinIO.
+    @Operation(
+            summary = "Subir o actualizar la imagen de un producto",
+            description = "Recibe un archivo de imagen en formato multipart/form-data, lo almacena en el servidor de objetos (MinIO) y actualiza la URI de la imagen del producto asociado al ID."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Imagen subida y asociada al producto exitosamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ProductoResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "400", description = "Archivo de imagen inválido, nulo o vacío", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado con el ID especificado", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno al procesar o almacenar la imagen", content = @Content)
+    })
+    @PostMapping(value = "/{id}/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ProductoResponseDTO> subirImagen(
+            @Parameter(description = "Identificador único (ID) del producto al cual se asociará la imagen", required = true, example = "1")
+            @PathVariable Integer id,
+            @Parameter(description = "Archivo físico de imagen (JPG, PNG, WEBP, etc.)", required = true)
+            @RequestPart("file") MultipartFile file) {
+
+        log.info("Recibiendo solicitud POST multipart para subir imagen del producto con ID: {}", id);
+
+        try {
+            return productoService.subirImagen(id, file)
+                    .map(actualizado -> {
+                        log.info("Imagen asociada exitosamente al producto con ID: {}", id);
+                        return ResponseEntity.ok(actualizado);
+                    })
+                    .orElseGet(() -> {
+                        log.warn("No se pudo asociar la imagen. Producto con ID: {} no encontrado.", id);
+                        return ResponseEntity.notFound().build();
+                    });
+        } catch (IllegalArgumentException e) {
+            log.warn("Solicitud de subida de imagen rechazada para producto ID: {}. Motivo: {}", id, e.getMessage());
+            return ResponseEntity.badRequest().build();
+        }
     }
 
 

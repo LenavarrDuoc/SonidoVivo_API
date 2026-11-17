@@ -191,7 +191,7 @@ public class UsuarioService {
         return false;
     }
 
-    // Método de validación adicional
+    // Méto.do de validación adicional
     private void validarMayoriaEdad(LocalDate fechaNacimiento) {
         if (fechaNacimiento != null) {
             int edad = Period.between(fechaNacimiento, LocalDate.now()).getYears();

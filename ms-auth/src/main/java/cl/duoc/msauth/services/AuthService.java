@@ -19,7 +19,7 @@ public class AuthService {
     private final JwtService jwtService; // Inyectado correctamente para generar el JWT
 
     public AuthResponseDTO login(LoginRequestDTO request) {
-        // Usamos getCorreo() según tu LoginRequestDTO y el método ofuscarCorreo del mapper
+        // Usamos getCorreo() según tu LoginRequestDTO y el méto.do ofuscarCorreo del mapper
         String correoOfuscado = authMapper.ofuscarCorreo(request.getCorreo());
         log.info("Iniciando proceso de autenticación para el usuario: {}", correoOfuscado);
 
