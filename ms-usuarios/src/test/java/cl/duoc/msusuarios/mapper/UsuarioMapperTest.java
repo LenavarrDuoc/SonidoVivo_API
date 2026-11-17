@@ -1,6 +1,6 @@
 package cl.duoc.msusuarios.mapper;
 
-//import cl.duoc.msusuarios.dtos.UsuarioInputDTO;
+import cl.duoc.msusuarios.dtos.UsuarioInputDTO;
 import cl.duoc.msusuarios.dtos.UsuarioResponseDTO;
 import cl.duoc.msusuarios.mappers.UsuarioMapper;
 import cl.duoc.msusuarios.models.CategoriaInstrumento;
@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@DisplayName("Pruebas Unitarias - UsuarioMapper")
 class UsuarioMapperTest {
 
     private UsuarioMapper mapper;
@@ -52,10 +53,10 @@ class UsuarioMapperTest {
         String fechaRegistro = fechaRegEntity.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
         String nombreRol = faker.options().option("Admin", "Vendedor", "Cliente");
-        String nombreEstilo = faker.music().genre(); // Genera géneros como "Rock", "Jazz", "Blues", etc.
+        String nombreEstilo = faker.music().genre();
         String nombreCategoriaInst = faker.options().option("Cuerdas", "Vientos", "Percusión", "Teclados", "Electrónicos");
 
-        Usuario categoria = Usuario.builder()
+        Usuario usuario = Usuario.builder()
                 .idUsuario(id)
                 .run(run)
                 .pnombre(pnombre)
@@ -73,7 +74,7 @@ class UsuarioMapperTest {
                 .categoriaInstrumento(CategoriaInstrumento.builder().nombreCategoriaInst(nombreCategoriaInst).build())
                 .build();
 
-        UsuarioResponseDTO responseDTO = mapper.toResponseDTO(categoria);
+        UsuarioResponseDTO responseDTO = mapper.toResponseDTO(usuario);
 
         assertNotNull(responseDTO);
         assertEquals(id, responseDTO.getIdUsuario());
@@ -93,41 +94,82 @@ class UsuarioMapperTest {
 
     @Test
     @DisplayName("Debe retornar null cuando Usuario es nulo")
-    void testToResponseDTO_Null() { assertNull(mapper.toResponseDTO(null)); }
+    void testToResponseDTO_Null() {
+        assertNull(mapper.toResponseDTO(null));
+    }
 
-    /*
+    @Test
+    @DisplayName("Debe mapear Usuario con relaciones y fechas nulas sin error")
+    void testToResponseDTO_RelacionesNull() {
+        Usuario usuario = Usuario.builder()
+                .idUsuario(1)
+                .run("12345678-9")
+                .pnombre("Pedro")
+                .apaterno("Soto")
+                .correo("pedro.soto@example.com")
+                .fechaNacimiento(null)
+                .fechaRegistro(null)
+                .rol(null)
+                .estiloMusical(null)
+                .categoriaInstrumento(null)
+                .build();
+
+        UsuarioResponseDTO dto = mapper.toResponseDTO(usuario);
+
+        assertNotNull(dto);
+        assertEquals(1, dto.getIdUsuario());
+        assertNull(dto.getFechaNacimiento());
+        assertNull(dto.getFechaRegistro());
+        assertNull(dto.getNombreRol());
+        assertNull(dto.getNombreEstilo());
+        assertNull(dto.getNombreCategoriaInst());
+    }
+
     @Test
     @DisplayName("Debe mapear UsuarioInputDTO a entidad Usuario exitosamente")
     void testToEntity_Exitoso() {
-        String nombre = faker.options().option("Admin", "Vendedor", "Cliente");
+        LocalDate fechaNac = LocalDate.of(1995, 5, 15);
+        Rol rol = Rol.builder().idRol(2).nombreRol("ROLE_CLIENTE").build();
+        EstiloMusical estilo = EstiloMusical.builder().idEstilo(1).nombreEstilo("Rock").build();
+        CategoriaInstrumento cat = CategoriaInstrumento.builder().idCategoriaInst(1).nombreCategoriaInst("Cuerdas").build();
 
         UsuarioInputDTO inputDTO = UsuarioInputDTO.builder()
-                .run()
-                .pnombre()
-                .snombre()
-                .apaterno()
-                .amaterno()
-                .correo()
-                .password()
-                .fechaNacimiento()
-                .direccion()
-                .comuna()
-                .idRol()
-                .idEstilo()
-                .idCategoriaInst()
+                .run("19876543-2")
+                .pnombre("Juan")
+                .snombre("Carlos")
+                .apaterno("Pérez")
+                .amaterno("González")
+                .correo("juan.perez@example.com")
+                .password("ClaveSegura123!")
+                .fechaNacimiento(fechaNac)
+                .direccion("Av. Siempre Viva 742")
+                .comuna("Providencia")
+                .idRol(2)
+                .idEstilo(1)
+                .idCategoriaInst(1)
                 .build();
 
-        Usuario entidad = mapper.toEntity(inputDTO);
+        Usuario entidad = mapper.toEntity(inputDTO, rol, estilo, cat);
 
         assertNotNull(entidad);
-        assertEquals(nombre, entidad.getNombreUsuario());
+        assertEquals("19876543-2", entidad.getRun());
+        assertEquals("Juan", entidad.getPnombre());
+        assertEquals("Carlos", entidad.getSnombre());
+        assertEquals("Pérez", entidad.getApaterno());
+        assertEquals("González", entidad.getAmaterno());
+        assertEquals("juan.perez@example.com", entidad.getCorreo());
+        assertEquals("ClaveSegura123!", entidad.getPasswordHash());
+        assertEquals(fechaNac, entidad.getFechaNacimiento());
+        assertEquals("Av. Siempre Viva 742", entidad.getDireccion());
+        assertEquals("Providencia", entidad.getComuna());
+        assertEquals(rol, entidad.getRol());
+        assertEquals(estilo, entidad.getEstiloMusical());
+        assertEquals(cat, entidad.getCategoriaInstrumento());
     }
-    */
 
-    /*
     @Test
     @DisplayName("Debe retornar null cuando UsuarioInputDTO es nulo")
-    void testToEntity_Null() { assertNull(mapper.toEntity(null)); }
-    */
-
+    void testToEntity_Null() {
+        assertNull(mapper.toEntity(null, null, null, null));
+    }
 }

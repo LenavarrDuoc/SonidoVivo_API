@@ -161,12 +161,16 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/db_productos?useSSL=false&allowPublicKeyRetrieval=true
       - SPRING_DATASOURCE_USERNAME=${DB_USER}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - MINIO_USER=${MINIO_USER}
+      - MINIO_PASSWORD=${MINIO_PASSWORD}
       - SERVER_PORT=8080
     networks:
       - sonidovivo-net
     depends_on:
       mysql:
         condition: service_healthy
+      minio:
+        condition: service_started
     labels:
       - "traefik.enable=true"
       - "traefik.http.services.msproductos.loadbalancer.server.port=8080"
@@ -179,7 +183,7 @@ services:
       - "traefik.http.routers.msproductos-public.service=msproductos"
 
       # --- 2. ENRUTADOR PROTEGIDO (Crear, Actualizar, Ajustar Stock, Eliminar) ---
-      # Todo POST, PUT, PATCH y DELETE caerá aquí (Priority 50) y exigirá token JWT
+      # To.do POST, PUT, PATCH y DELETE caerá aquí (Priority 50) y exigirá token JWT
       - "traefik.http.routers.msproductos.entrypoints=web"
       - "traefik.http.routers.msproductos.rule=PathPrefix(`/api/v1/productos`) || PathPrefix(`/api/v1/categorias-productos`)"
       - "traefik.http.routers.msproductos.middlewares=jwt-auth"
@@ -319,5 +323,47 @@ services:
       mysql:
         condition: service_healthy
 
+  # -------------------------------------
+  # ALMACENAMIENTO DE OBJETOS (Nube local)
+  # -------------------------------------
+  # Nuevo servicio de MinIO agregado.
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: sonidovivo-minio
+    restart: always
+    # Comando para iniciar el servidor e indicar el puerto de la consola web
+    command: server /data --console-address ":9001"
+    environment:
+      # Las credenciales de root se inyectan usando las variables especificadas en tu archivo .env
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    ports:
+      - "9000:9000" # Puerto principal de la API de MinIO (compatible con AWS S3)
+      - "9001:9001" # Puerto de la interfaz web (Consola de administración)
+    networks:
+      - sonidovivo-net
+    volumes:
+      - minio_data:/data # Volumen para que las imágenes persistan si el contenedor se reinicia
+  # Carga de imágenes base de productos contenidas en la carpeta: ./minio-seed/productos/ para ser referenciadas en als url del archivo Flyway V2__populate_productos.sql:
+  minio-init:
+    image: cgr.dev/chainguard/minio-client:latest-dev
+    container_name: sonidovivo-minio-init
+    depends_on:
+      - minio
+    networks:
+      - sonidovivo-net
+    volumes:
+      - ./minio-seed/productos:/seed-productos:ro
+    entrypoint: >
+      /bin/sh -c "
+      sleep 5;
+      mc alias set local http://minio:9000 ${MINIO_USER} ${MINIO_PASSWORD};
+      mc mb --ignore-existing local/productos;
+      mc anonymous set download local/productos;
+      mc cp --recursive /seed-productos/ local/productos/;
+      exit 0;
+      "
 volumes:
   mysql_data:
+  # Volumen añadido para persistencia de datos de MinIO
+  minio_data:

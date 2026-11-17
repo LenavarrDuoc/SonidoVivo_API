@@ -28,7 +28,7 @@ public class UsuarioRestController {
 
     private final UsuarioService usuarioService;
 
-    //Método verificado.
+    //Méto.do verificado.
     @Operation(
             summary = "Listar todos los usuarios",
             description = "Obtiene una lista con todos los usuarios registrados en el sistema, incluyendo sus relaciones asociadas (rol, estilo musical y categoría de instrumento)."
@@ -50,7 +50,7 @@ public class UsuarioRestController {
         return ResponseEntity.ok(usuarioService.obtenerTodos());
     }
 
-    //Método verificado.
+    //Méto.do verificado.
     @Operation(
             summary = "Obtener un usuario por ID",
             description = "Retorna la información detallada de un usuario específico según su identificador único."
@@ -80,7 +80,7 @@ public class UsuarioRestController {
                 });
     }
 
-    //Método verificado.
+    //Méto.do verificado.
     @Operation(
             summary = "Crear un nuevo usuario",
             description = "Registra un nuevo usuario en la base de datos con contraseña encriptada y validación de campos obligatorios."
@@ -143,7 +143,7 @@ public class UsuarioRestController {
         //Se recibe correo por body a través de un JSON y se recibe con un DTO para no exponer datos sensibles en query URL ni en logs.
     }
 
-    //Método verificado.
+    //Méto.do verificado.
     @Operation(
             summary = "Actualizar datos de un usuario",
             description = "Actualiza los datos personales y asignaciones de un usuario existente identificado por su ID."
@@ -178,7 +178,7 @@ public class UsuarioRestController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    //Método verificado.
+    //Méto.do verificado.
     @Operation(
             summary = "Actualizar contraseña de un usuario",
             description = "Permite modificar la contraseña de acceso de un usuario previa validación de su contraseña actual."
@@ -204,7 +204,7 @@ public class UsuarioRestController {
         return ResponseEntity.noContent().build();
     }
 
-    //Método verificado.
+    //Méto.do verificado.
     @Operation(
             summary = "Eliminar un usuario",
             description = "Elimina permanentemente del sistema al usuario correspondiente al ID proporcionado."

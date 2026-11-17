@@ -4,30 +4,31 @@
 
 -- 1. POBLADO DE CATEGORÍAS DE PRODUCTOS
 INSERT INTO CATEGORIAS_PRODUCTOS (id_categoria_prod, nombre_categoria_prod) VALUES
-(1, 'Guitarras y Bajos'),
-(2, 'Baterías y Percusión'),
-(3, 'Teclados y Sintetizadores'),
-(4, 'Equipos de Audio y Grabación'),
-(5, 'Amplificadores y Efectos'),
-(6, 'Accesorios Musicales');
+                                                                                (1, 'Guitarras y Bajos'),
+                                                                                (2, 'Baterías y Percusión'),
+                                                                                (3, 'Teclados y Sintetizadores'),
+                                                                                (4, 'Equipos de Audio y Grabación'),
+                                                                                (5, 'Amplificadores y Efectos'),
+                                                                                (6, 'Accesorios Musicales');
 
 -- 2. POBLADO DE PRODUCTOS
+-- URLs apuntando a MinIO: http://localhost:9000/{nombre_bucket}/{archivo.png}
 INSERT INTO PRODUCTOS (
     id_producto, nombre, descripcion, precio, stock, imagen_uri, id_categoria_prod, activo, fecha_creacion
 ) VALUES
-(1, 'Guitarra Eléctrica SV-Strat Classic', 'Guitarra eléctrica de diseño clásico tipo Stratocaster con 3 pastillas single-coil, cuerpo de aliso y mástil de arce. Ideal para rock, blues y funk.', 289990, 15, 'https://sonidovivo.cl/img/productos/guitarra-sv-strat-classic.jpg', 1, 1, '2026-01-10 10:00:00'),
-(2, 'Bajo Eléctrico Jazz Bass SV-4', 'Bajo eléctrico de 4 cuerdas con doble pastilla single-coil, diapasón de palisandro y ecualización pasiva de alta definición tonal.', 349990, 8, 'https://sonidovivo.cl/img/productos/bajo-jazzbass-sv4.jpg', 1, 1, '2026-01-12 11:30:00'),
-(3, 'Guitarra Electroacústica Dreadnought SV-Natural', 'Guitarra acústica formato dreadnought con preamplificador activo Fishman integrado, afinador digital y tapa de abeto macizo.', 219990, 20, 'https://sonidovivo.cl/img/productos/guitarra-dreadnought-natural.jpg', 1, 1, '2026-01-15 14:00:00'),
-(4, 'Batería Acústica 5 Cuerpos Stage Pro', 'Batería acústica completa con cascos de abedul de 6 capas, bombo de 22 pulgadas, caja de 14 pulgadas y juego de herrajes reforzados.', 649990, 5, 'https://sonidovivo.cl/img/productos/bateria-stage-pro-5c.jpg', 2, 1, '2026-01-20 09:15:00'),
-(5, 'Batería Electrónica Compact Mesh DM-7', 'Batería electrónica con parches de malla silenciosos, 30 kits de sonido predeterminados, salida USB-MIDI y conexión para auriculares.', 459990, 10, 'https://sonidovivo.cl/img/productos/bateria-electronica-dm7.jpg', 2, 1, '2026-01-22 16:20:00'),
-(6, 'Piano Digital 88 Teclas Hammer Action P-120', 'Piano de escenario con 88 teclas contrapesadas de acción martillo, polifonía de 192 notas, altavoces estéreo y pedal de sustain incluido.', 529990, 7, 'https://sonidovivo.cl/img/productos/piano-digital-p120.jpg', 3, 1, '2026-02-01 12:00:00'),
-(7, 'Sintetizador Analógico Polifónico Neo-Synth', 'Sintetizador de 37 teclas con motor analógico de 4 voces, secuenciador por pasos, arpegiador y filtros resonantes multimodo.', 399990, 6, 'https://sonidovivo.cl/img/productos/sintetizador-neosynth.jpg', 3, 1, '2026-02-05 15:45:00'),
-(8, 'Interfaz de Audio USB Studio 2x2', 'Interfaz de audio USB de 2 entradas XLR/Jack con preamplificadores de bajo ruido, resolución 24-bit/192kHz y alimentación phantom 48V.', 129990, 25, 'https://sonidovivo.cl/img/productos/interfaz-audio-studio2x2.jpg', 4, 1, '2026-02-10 11:10:00'),
-(9, 'Micrófono de Condensador Cardioide Vocal Studio', 'Micrófono de estudio para voces e instrumentos acústicos, diafragma de 1 pulgada bañado en oro, incluye soporte araña y filtro antipop.', 89990, 30, 'https://sonidovivo.cl/img/productos/microfono-vocal-studio.jpg', 4, 1, '2026-02-12 17:00:00'),
-(10, 'Amplificador para Guitarra 50W Tube Sound', 'Amplificador combo de 50 vatios con emulación valvular, efectos digitales de reverberación y delay, salida de grabación y bucle de efectos.', 279990, 12, 'https://sonidovivo.cl/img/productos/amplificador-guitarra-50w.jpg', 5, 1, '2026-02-15 13:30:00'),
-(11, 'Pedal Multiefectos para Guitarra Stomp FX-500', 'Pedalera multiefectos digital con más de 80 modelos de amplificadores y pedales, pedal de expresión asignable y pantalla LCD a color.', 189990, 18, 'https://sonidovivo.cl/img/productos/pedal-multiefectos-fx500.jpg', 5, 1, '2026-02-18 10:20:00'),
-(12, 'Cable de Instrumento Jack 1/4 Pro Gold 6m', 'Cable blindado de alta fidelidad para guitarra y bajo, conectores dorados resistentes a la corrosión y funda textil reforzada antienredos.', 19990, 50, 'https://sonidovivo.cl/img/productos/cable-jack-gold-6m.jpg', 6, 1, '2026-02-20 09:00:00');
-
+      (1, 'Guitarra Eléctrica SV-Strat Classic', 'Guitarra eléctrica de diseño clásico tipo Stratocaster con 3 pastillas single-coil, cuerpo de aliso y mástil de arce. Ideal para rock, blues y funk.', 289990, 15, 'http://localhost:9000/productos/guitarra-sv-strat-classic.png', 1, 1, '2026-01-10 10:00:00'),
+      (2, 'Bajo Eléctrico Jazz Bass SV-4', 'Bajo eléctrico de 4 cuerdas con doble pastilla single-coil, diapasón de palisandro y ecualización pasiva de alta definición tonal.', 349990, 8, 'http://localhost:9000/productos/bajo-jazzbass-sv4.png', 1, 1, '2026-01-12 11:30:00'),
+      (3, 'Guitarra Electroacústica Dreadnought SV-Natural', 'Guitarra acústica formato dreadnought con preamplificador activo Fishman integrado, afinador digital y tapa de abeto macizo.', 219990, 20, 'http://localhost:9000/productos/guitarra-dreadnought-natural.png', 1, 1, '2026-01-15 14:00:00'),
+      (4, 'Batería Acústica 5 Cuerpos Stage Pro', 'Batería acústica completa con cascos de abedul de 6 capas, bombo de 22 pulgadas, caja de 14 pulgadas y juego de herrajes reforzados.', 649990, 5, 'http://localhost:9000/productos/bateria-stage-pro-5c.png', 2, 1, '2026-01-20 09:15:00'),
+      (5, 'Batería Electrónica Compact Mesh DM-7', 'Batería electrónica con parches de malla silenciosos, 30 kits de sonido predeterminados, salida USB-MIDI y conexión para auriculares.', 459990, 10, 'http://localhost:9000/productos/bateria-electronica-dm7.png', 2, 1, '2026-01-22 16:20:00'),
+      (6, 'Piano Digital 88 Teclas Hammer Action P-120', 'Piano de escenario con 88 teclas contrapesadas de acción martillo, polifonía de 192 notas, altavoces estéreo y pedal de sustain incluido.', 529990, 7, 'http://localhost:9000/productos/piano-digital-p120.png', 3, 1, '2026-02-01 12:00:00'),
+      (7, 'Sintetizador Analógico Polifónico Neo-Synth', 'Sintetizador de 37 teclas con motor analógico de 4 voces, secuenciador por pasos, arpegiador y filtros resonantes multimodo.', 399990, 6, 'http://localhost:9000/productos/sintetizador-neosynth.png', 3, 1, '2026-02-05 15:45:00'),
+      (8, 'Interfaz de Audio USB Studio 2x2', 'Interfaz de audio USB de 2 entradas XLR/Jack con preamplificadores de bajo ruido, resolución 24-bit/192kHz y alimentación phantom 48V.', 129990, 25, 'http://localhost:9000/productos/interfaz-audio-studio2x2.png', 4, 1, '2026-02-10 11:10:00'),
+      (9, 'Micrófono de Condensador Cardioide Vocal Studio', 'Micrófono de estudio para voces e instrumentos acústicos, diafragma de 1 pulgada bañado en oro, incluye soporte araña y filtro antipop.', 89990, 30, 'http://localhost:9000/productos/microfono-vocal-studio.png', 4, 1, '2026-02-12 17:00:00'),
+      (10, 'Amplificador para Guitarra 50W Tube Sound', 'Amplificador combo de 50 vatios con emulación valvular, efectos digitales de reverberación y delay, salida de grabación y bucle de efectos.', 279990, 12, 'http://localhost:9000/productos/amplificador-guitarra-50w.png', 5, 1, '2026-02-15 13:30:00'),
+      (11, 'Pedal Multiefectos para Guitarra Stomp FX-500', 'Pedalera multiefectos digital con más de 80 modelos de amplificadores y pedales, pedal de expresión asignable y pantalla LCD a color.', 189990, 18, 'http://localhost:9000/productos/pedal-multiefectos-fx500.png', 5, 1, '2026-02-18 10:20:00'),
+      (12, 'Cable de Instrumento Jack 1/4 Pro Gold 6m', 'Cable blindado de alta fidelidad para guitarra y bajo, conectores dorados resistentes a la corrosión y funda textil reforzada antienredos.', 19990, 50, 'http://localhost:9000/productos/cable-jack-gold-6m.png', 6, 1, '2026-02-20 09:00:00'),
+      (13, 'Audífonos de Monitoreo SonidoVivo SV-Studio H1', 'Audífonos profesionales cerrados de estudio con drivers de neodimio de 50mm, respuesta plana de frecuencia y almohadillas viscoelásticas de aislamiento acústico.', 79990, 22, 'http://localhost:9000/productos/audifonos-sonidovivo-sv-studio-h1.png', 4, 1, '2026-02-22 10:30:00');
 -- 3. POBLADO DE CARACTERÍSTICAS DE PRODUCTOS
 INSERT INTO CARACTERISTICAS_PRODUCTOS (id_producto, caracteristica) VALUES
 -- Guitarra Eléctrica SV-Strat Classic (id 1)
@@ -89,4 +90,9 @@ INSERT INTO CARACTERISTICAS_PRODUCTOS (id_producto, caracteristica) VALUES
 -- Cable de Instrumento Jack 1/4 Pro Gold 6m (id 12)
 (12, 'Largo de 6 metros con conectores Jack mono de 1/4 pulgadas rectos.'),
 (12, 'Conectores enchapados en oro de 24k para máxima transferencia de señal.'),
-(12, 'Doble apantallamiento de cobre libre de oxígeno que elimina ruidos e interferencias.');
+(12, 'Doble apantallamiento de cobre libre de oxígeno que elimina ruidos e interferencias.'),
+
+-- Audífonos de Monitoreo SonidoVivo SV-Studio H1 (id 13)
+(13, 'Transductores dinámicos de 50 mm con imanes de neodimio y respuesta de 10 Hz a 30 kHz.'),
+(13, 'Diseño circumaural cerrado que maximiza el aislamiento en sesiones de grabación y mezcla.'),
+(13, 'Incluye cable desmontable de 3 metros y adaptador enchapado en oro de 3.5 mm a 6.35 mm.');

@@ -48,7 +48,7 @@ public class ProductoInputDTO {
     @Schema(description = "Cantidad inicial disponible", example = "5")
     private Integer stock;
 
-    @NotBlank(message = "La URI de la imagen es obligatoria")
+    //@NotBlank(message = "La URI de la imagen es obligatoria")
     @Schema(description = "Ruta o URL del recurso visual", example = "https://sonidovivo.cl/imagenes/acordeon.jpg")
     private String imagenUri;
 
