@@ -63,7 +63,11 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.entrypoints=web"
       - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
-      - "traefik.http.services.frontend.loadbalancer.server.port=5173"
+      #Comentar el que no se utilice:
+      #Si se levanta con VITE desde el dockerfile del frontend, usar:
+      #- "traefik.http.services.frontend.loadbalancer.server.port=5173"
+      #Si se levanta con Nginx desde el dockerfile del frontend, usar:
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
 
   # -------------------------------------
   # MICROSERVICIOS
@@ -130,7 +134,8 @@ services:
       # --- 1. ENRUTADOR PÚBLICO (Docs, Registro y Check Email) ---
       # Se usa Priority 100 para que Traefik evalúe esto primero. Sin middleware.
       - "traefik.http.routers.msusuarios-public.entrypoints=web"
-      - "traefik.http.routers.msusuarios-public.rule=(Path(`/api/v1/usuarios`) && Method(`POST`)) || Path(`/api/v1/usuarios/check-email`) || PathPrefix(`/api/v1/usuarios/v3/api-docs`)"
+      #Permite acceso público sin JWT para POST de usuarios, verificar correo, documentación, y GET de estilos musicales y categorías de instrumentos utilizados en registro de usuario.
+      - "traefik.http.routers.msusuarios-public.rule=(Path(`/api/v1/usuarios`) && Method(`POST`)) || Path(`/api/v1/usuarios/check-email`) || PathPrefix(`/api/v1/usuarios/v3/api-docs`) || (Method(`GET`) && (PathPrefix(`/api/v1/estilos-musicales`) || PathPrefix(`/api/v1/categorias-instrumentos`)))"
       - "traefik.http.routers.msusuarios-public.priority=100"
       - "traefik.http.routers.msusuarios-public.service=msusuarios"
 
