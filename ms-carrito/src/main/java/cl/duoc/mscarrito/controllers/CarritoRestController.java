@@ -100,7 +100,7 @@ public class CarritoRestController {
     })
     @GetMapping("/by-usuario/{idUsuario}")
     public ResponseEntity<CarritoResponseDTO> obtenerPorIdUsuario(
-            @Parameter(description = "Identificador único (ID) del usuario", required = true, example = "1")
+            @Parameter(description = "Identificador único (ID) del usuario", required = true, example = "3")
             @PathVariable Integer idUsuario) {
         log.info("Recibiendo solicitud para obtener el carrito del usuario con ID: {}", idUsuario);
         CarritoResponseDTO dto = carritoService.obtenerPorIdUsuarioDTO(idUsuario);
@@ -268,7 +268,7 @@ public class CarritoRestController {
     })
     @DeleteMapping("/usuario/{idUsuario}/vaciar")
     public ResponseEntity<Void> vaciarCarrito(
-            @Parameter(description = "ID del usuario dueño del carrito", required = true, example = "1")
+            @Parameter(description = "ID del usuario dueño del carrito", required = true, example = "3")
             @PathVariable Integer idUsuario) {
 
         log.info("Recibiendo solicitud para vaciar el carrito del usuario ID: {}", idUsuario);

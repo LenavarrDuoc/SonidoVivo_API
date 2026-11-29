@@ -31,11 +31,14 @@ public class ProductoInputDTO {
     private String nombre;
 
     @NotBlank(message = "La descripción es obligatoria")
-    @Schema(description = "Descripción detallada del producto", example = "Acordeón tradicional de 34 teclas y 72 bajos...")
+    @Schema(description = "Descripción detallada del producto", example = "Acordeón tradicional de 34 teclas y 72 bajos con acabado nacarado y estuche rígido.")
     private String descripcion;
 
     @NotEmpty(message = "Debe ingresar al menos una característica")
-    @Schema(description = "Listado de características clave del producto")
+    @Schema(
+            description = "Listado de características clave del producto",
+            example = "[\"34 teclas de respuesta rápida y 72 bajos.\", \"5 registros en mano derecha para múltiples timbres.\"]"
+    )
     private List<String> caracteristicas;
 
     @NotNull(message = "El precio es obligatorio")
@@ -49,7 +52,7 @@ public class ProductoInputDTO {
     private Integer stock;
 
     //@NotBlank(message = "La URI de la imagen es obligatoria")
-    @Schema(description = "Ruta o URL del recurso visual", example = "https://sonidovivo.cl/imagenes/acordeon.jpg")
+    @Schema(description = "Ruta o URL del recurso visual", example = "http://localhost:9000/productos/acordeon-sv.png")
     private String imagenUri;
 
     @NotNull(message = "Debe especificar si el producto está activo")
@@ -57,6 +60,6 @@ public class ProductoInputDTO {
     private Boolean activo;
 
     @NotNull(message = "Debe seleccionar una categoría de producto")
-    @Schema(description = "ID de la categoría asociada", example = "1")
+    @Schema(description = "ID de la categoría asociada", example = "3")
     private Integer idCategoriaProducto;
 }

@@ -19,7 +19,7 @@ import lombok.*;
 public class UpdatePasswordDTO {
 
     @NotBlank(message = "Debe ingresar su contraseña actual")
-    @Schema(description = "Contraseña actual del usuario", example = "ClaveAntigua123!")
+    @Schema(description = "Contraseña actual del usuario", example = "ClaveSegura123!")
     private String passwordActual;
 
     @NotBlank(message = "La nueva contraseña es obligatoria")

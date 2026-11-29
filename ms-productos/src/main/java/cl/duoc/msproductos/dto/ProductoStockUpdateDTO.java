@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ProductoStockUpdateDTO {
 
-    @Schema(description = "Cantidad a ajustar en el stock actual (usa valores negativos para descontar y positivos para restituir)", example = "-2")
+    @Schema(description = "Cantidad a ajustar en el stock actual (usa valores negativos para descontar y positivos para restituir)", example = "5")
     @NotNull(message = "La cantidad a ajustar es obligatoria")
     private Integer cantidadAjuste;
 

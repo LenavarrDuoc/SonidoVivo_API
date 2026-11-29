@@ -13,6 +13,6 @@ import jakarta.validation.constraints.NotBlank;
 public record ValidacionCorreoDTO(
         @NotBlank(message = "El correo es obligatorio")
         @Email(message = "Formato de correo inválido")
-        @Schema(description = "Dirección de correo electrónico a verificar", example = "juan.perez@example.com")
+        @Schema(description = "Dirección de correo electrónico a verificar", example = "admin@sonidovivo.cl")
         String correo
 ) {}

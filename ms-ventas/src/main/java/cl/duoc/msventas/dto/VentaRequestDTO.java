@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 public class VentaRequestDTO {
 
-    @Schema(description = "ID del usuario que realiza la compra", example = "1")
+    @Schema(description = "ID del usuario que realiza la compra", example = "3")
     @NotNull(message = "El ID del usuario es obligatorio")
     private Integer idUsuario;
 }

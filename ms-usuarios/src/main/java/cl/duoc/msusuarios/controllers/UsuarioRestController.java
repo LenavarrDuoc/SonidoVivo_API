@@ -164,7 +164,7 @@ public class UsuarioRestController {
     })
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponseDTO> actualizar(
-            @Parameter(description = "Identificador único (ID) del usuario a actualizar", required = true, example = "1")
+            @Parameter(description = "Identificador único (ID) del usuario a actualizar", required = true, example = "8")
             @PathVariable Integer id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Nuevos datos del usuario a actualizar",

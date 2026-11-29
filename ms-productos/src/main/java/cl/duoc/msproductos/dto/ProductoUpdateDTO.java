@@ -31,11 +31,14 @@ public class ProductoUpdateDTO {
     private String nombre;
 
     @NotBlank(message = "La descripción es obligatoria")
-    @Schema(description = "Descripción detallada del producto", example = "Versión mejorada con pastillas profesionales.")
+    @Schema(description = "Descripción detallada del producto", example = "Versión mejorada con pastillas profesionales y cuerpo de aliso.")
     private String descripcion;
 
     @NotEmpty(message = "Debe ingresar al menos una característica")
-    @Schema(description = "Listado de características clave del producto")
+    @Schema(
+            description = "Listado de características clave del producto",
+            example = "[\"Cuerpo de madera maciza de aliso seleccionado.\", \"Mástil de arce con perfil ergonómico en C moderno.\"]"
+    )
     private List<String> caracteristicas;
 
     @NotNull(message = "El precio es obligatorio")
@@ -49,7 +52,7 @@ public class ProductoUpdateDTO {
     private Integer stock;
 
     //@NotBlank(message = "La URI de la imagen es obligatoria")
-    @Schema(description = "URI o enlace a la imagen del producto", example = "https://sonidovivo.cl/imagenes/guitarra-pro.jpg")
+    @Schema(description = "URI o enlace a la imagen del producto", example = "http://localhost:9000/productos/guitarra-sv-strat-classic.png")
     private String imagenUri;
 
     @NotNull(message = "Debe especificar si el producto está activo")

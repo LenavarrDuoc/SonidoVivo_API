@@ -98,7 +98,7 @@ public class VentaRestController {
     })
     @GetMapping("/codigo/{codigoSeguimiento}")
     public ResponseEntity<VentaResponseDTO> obtenerPorCodigoSeguimiento(
-            @Parameter(description = "Código alfanumérico único de seguimiento del pedido", required = true, example = "VTA-A1B2C3D4")
+            @Parameter(description = "Código alfanumérico único de seguimiento del pedido", required = true, example = "VTA-7E8B1C4A")
             @PathVariable String codigoSeguimiento) {
         log.info("Recibiendo solicitud para obtener la venta con código de seguimiento: {}", codigoSeguimiento);
         return ventaService.obtenerPorCodigoSeguimientoDTO(codigoSeguimiento)
@@ -126,7 +126,7 @@ public class VentaRestController {
     })
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<List<VentaResponseDTO>> listarPorUsuario(
-            @Parameter(description = "Identificador único del usuario", required = true, example = "1")
+            @Parameter(description = "Identificador único del usuario", required = true, example = "3")
             @PathVariable Integer idUsuario) {
         log.info("Recibiendo solicitud para listar las ventas del usuario ID: {}", idUsuario);
         return ResponseEntity.ok(ventaService.obtenerPorIdUsuarioDTO(idUsuario));
